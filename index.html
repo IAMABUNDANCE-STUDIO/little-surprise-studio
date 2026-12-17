@@ -107,6 +107,12 @@
         background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.22));color:#fffdf8;text-align:center;
         font-family:var(--serif);font-size:17px;line-height:1.9;letter-spacing:1px;text-shadow:0 1px 8px rgba(0,0,0,.18)}
   .photo .quote.on-photo{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.5));padding-top:80px}
+  .photo .spin{position:absolute;left:50%;top:45%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+        border:2px solid rgba(255,250,242,.45);border-top-color:#fffaf2;animation:spin .9s linear infinite;display:none}
+  .photo.waiting .spin{display:block}
+  .photo.waiting img,.photo.waiting .quote{opacity:0}
+  .photo img,.photo .quote{transition:opacity .5s}
+  @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:.9}}
   .meta{padding:16px 22px 22px;text-align:center}
   .stop{font-family:var(--latin);font-size:12px;letter-spacing:3px;color:#9a9082;text-transform:uppercase;margin:0}
@@ -121,6 +127,8 @@
           box-shadow:0 24px 50px -16px rgba(40,30,20,.4);transition:transform .8s cubic-bezier(.2,1,.3,1)}
   .finale.show{transform:translate(-50%,0)}
   .finale .eyebrow{color:#9a9082;margin-bottom:8px}
+  .fin-btns{display:flex;gap:10px;justify-content:center;margin-top:16px}
+  .fin-btns .btn{margin:0;padding:11px 18px;text-decoration:none;font-size:13.5px;letter-spacing:1.5px}
   .finale p{margin:0;font-family:var(--serif);font-size:16px;line-height:1.9;letter-spacing:1px}
   canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:38}
   .loading{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:50;
@@ -172,7 +180,10 @@
 <div class="finale" id="finale">
   <div class="eyebrow">The end · 旅程完成</div>
   <p><span id="doneText"></span><br><span id="lastWords">谢谢你出现在我的这一年里</span></p>
-  <button class="btn ghost" id="replay">再走一遍</button>
+  <div class="fin-btns">
+    <button class="btn ghost" id="replay">再走一遍</button>
+    <a class="btn" id="giftBack" href="make.html">亲手制作一份回礼</a>
+  </div>
 </div>
 
 <canvas id="fx"></canvas>
@@ -216,7 +227,8 @@ const esc = t => String(t || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&l
     if (card) {
       const tag = document.createElement('div'); tag.className = 'pv';
       tag.textContent = '预览中 · 关掉这一页可回去修改';
-      document.body.appendChild(tag);
+      if (window.self === window.top) document.body.appendChild(tag);   // 在制作页里预览时，不用这个提示
+      document.getElementById('giftBack').style.display = 'none';
       boot(card); return;
     }
   }
@@ -246,6 +258,7 @@ if (card) {
   const N = Math.max(1, Math.min(allGifts.length, parseInt(new URLSearchParams(location.search).get('n')) || 6));
   gifts = allGifts.slice(0, N);
 }
+gifts.forEach(g => { if (g.photo) { const im = new Image(); im.src = g.photo; } });   // 提前加载照片
 const FROM = card && card.maker_name ? '—— ' + card.maker_name : "—— 爱你的朋友";
 if (card) {
   const title = card.title || '一路有惊喜';
@@ -253,6 +266,7 @@ if (card) {
   document.title = title + ' · Little Surprise Studio';
   if (card.recipient_name) document.getElementById('sub').innerHTML = `给 ${esc(card.recipient_name)}<br>跟着小车慢慢走，每一站都有一份心意`;
   if (card.final_message) document.getElementById('lastWords').textContent = card.final_message;
+  if (card.maker_name) document.getElementById('giftBack').href = 'make.html?to=' + encodeURIComponent(card.maker_name);
 }
 
 const THEMES = {
@@ -260,7 +274,6 @@ const THEMES = {
   thanks: {name:"感恩 Thanks",      deco:["d-leaf","d-wheat","d-candle","d-round","d-leaf","d-sprig","d-wheat","d-leaf"]},
   love:   {name:"爱意 Love",        deco:["d-heart","d-flower","d-heart-s","d-cloud","d-heart","d-sprig","d-heart-s","d-flower"]},
   meadow:{name:"草地 Meadow", deco:["d-round","d-flower","d-pine","d-sprig","d-round","d-flower","d-sprig","d-pine"]},
-  snow:  {name:"雪山 Snow",   deco:["d-pinesnow","d-flake","d-mount","d-pinesnow","d-snowman","d-flake","d-pinesnow","d-mount"]},
   sky:   {name:"晴空 Sky",    deco:["d-cloud","d-bird","d-cloud","d-sprig","d-cloud","d-bird","d-flower","d-cloud"]},
   night: {name:"星夜 Night",  deco:["d-star","d-moon","d-pine","d-star","d-house","d-star","d-pine","d-star"]}
 };
@@ -417,9 +430,16 @@ function showCard(i){
   document.getElementById('stop').textContent = `Gift ${i + 1} of ${gifts.length}`;
   const ph = document.getElementById('photo');
   ph.style.background = g.bg;
-  ph.innerHTML = (g.photo ? `<img src="${esc(g.photo)}" alt="">`
+  ph.classList.toggle('waiting', !!g.photo);
+  ph.innerHTML = (g.photo ? `<img alt=""><div class="spin"></div>`
                           : `<svg class="art" viewBox="0 0 40 50" style="--leaf:#fffaf2;--leaf2:#fffaf2;--trunk:#fffaf2;--petal:#fffaf2;--accent:rgba(255,250,242,.55);--white:rgba(255,255,255,.55)"><use href="#${g.art}"/></svg>`)
                + `<div class="quote${g.photo ? ' on-photo' : ''}">${g.text}</div>`;
+  if (g.photo) {       // 照片和文字一起出现：照片加载好之前先转小圆圈
+    const img = ph.querySelector('img');
+    img.onload = img.onerror = () => ph.classList.remove('waiting');
+    img.src = g.photo;
+    if (img.complete) ph.classList.remove('waiting');
+  }
   document.getElementById('from').textContent = FROM;
   const fresh = (i === current && openedCount === i + 1);
   document.getElementById('close').textContent = !fresh ? '收下啦' : (i === gifts.length - 1 ? '收下最后一份' : '收下啦，继续出发');

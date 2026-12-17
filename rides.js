@@ -44,15 +44,23 @@ window.RIDES = {
     </g>`},
   van:{name:"复古小车", svg:`
     <g class="bob">
-      <path d="M44 4 L55 18 H33 Z" fill="#7d9183"/><path d="M44 9 L51 18 H37 Z" fill="#6a7d70"/>
-      <path d="M16 20 H74 Q84 20 86 30 L88 40 H8 L10 30 Q12 20 16 20 Z" fill="#93a7b0"/>
-      <path d="M8 36 H88 V40 Q88 44 84 44 H12 Q8 44 8 40 Z" fill="#faf7f1"/>
-      <path d="M14 31 Q15 24 20 24 H34 V32 H14 Z" fill="#e8eef0"/>
-      <rect x="38" y="24" width="16" height="8" rx="1.5" fill="#e8eef0"/><rect x="58" y="24" width="16" height="8" rx="1.5" fill="#e8eef0"/>
-      <rect x="18" y="18" width="56" height="2.4" rx="1" fill="#6f5e4f"/>
-      <circle cx="9.5" cy="34" r="2" fill="#efd7a1"/>
-      <g fill="#4a4640"><circle cx="24" cy="45" r="6"/><circle cx="72" cy="45" r="6"/></g>
-      <g fill="#d8d2c6"><circle cx="24" cy="45" r="2.2"/><circle cx="72" cy="45" r="2.2"/></g>
+      <path d="M58 18 Q70 15 80 8 Q78 15 70 18 Q76 18 84 15 Q78 22 62 22 Z" fill="#c4574b"/>
+      <circle cx="56" cy="14" r="5.5" fill="#e9c9a8"/>
+      <path d="M50.5 13 Q53 7 58 8.5 Q61 10 61 13 Z" fill="#6f4a36"/>
+      <rect x="50" y="13" width="7" height="2.6" rx="1.2" fill="#3f3a33"/>
+      <path d="M36 25 L42 11" stroke="#bcd3da" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M36 25 L42 11" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/>
+      <path d="M6 36 Q6 27 16 26 L34 25 Q40 25 44 22 H62 Q66 25 72 25 H82 Q92 25 92 33 V38 Q92 41 88 41 H9 Q6 41 6 38 Z" fill="#f2c14e"/>
+      <path d="M44 22 H62 Q65 24.5 70 25 H46 Z" fill="#8a5a3c"/>
+      <path d="M8 31 H90" stroke="#fffaf2" stroke-width="2.2" opacity=".9"/>
+      <path d="M8 34.5 H90" stroke="#c4574b" stroke-width="1.4" opacity=".9"/>
+      <path d="M14 26 Q24 22 32 26" fill="#e8ad33"/>
+      <circle cx="10" cy="29.5" r="3.2" fill="#fff6d6" stroke="#d8b24a" stroke-width="1"/>
+      <rect x="2" y="37.5" width="9" height="3" rx="1.5" fill="#d8d2c6"/>
+      <rect x="87" y="37.5" width="7" height="3" rx="1.5" fill="#d8d2c6"/>
+      <g fill="#3f3a33"><circle cx="23" cy="44" r="7.5"/><circle cx="74" cy="44" r="7.5"/></g>
+      <g fill="#f6e7b8"><circle cx="23" cy="44" r="3.2"/><circle cx="74" cy="44" r="3.2"/></g>
+      <g fill="#3f3a33"><circle cx="23" cy="44" r="1"/><circle cx="74" cy="44" r="1"/></g>
     </g>`},
   balloon:{name:"热气球", svg:`
     <g class="bob">
