@@ -111,13 +111,11 @@
   .progress{font-family:var(--serif);font-size:14px;color:var(--soft);letter-spacing:1px}
   /* 背景 & 小车实时预览 */
   #roadSec{transition:background .6s,color .6s}
-  #roadSec[data-bg=holiday]{background:linear-gradient(180deg,#f6f1e7,#e4e6da)}
-  #roadSec[data-bg=thanks]{background:linear-gradient(180deg,#f8f0e3,#ecdcc2)}
-  #roadSec[data-bg=love]{background:linear-gradient(180deg,#f9efec,#efdcd8)}
-  #roadSec[data-bg=meadow]{background:linear-gradient(180deg,#f6f2e8,#e3e8d3)}
-  #roadSec[data-bg=snow]{background:linear-gradient(180deg,#e9eef0,#f8f6f1)}
-  #roadSec[data-bg=sky]{background:linear-gradient(180deg,#dfe8ec,#f5efe6)}
-  #roadSec[data-bg=night]{background:linear-gradient(180deg,#2e3644,#4a5262);color:#f1ebdf}
+  #roadSec{background:var(--bg);overflow:hidden}
+  #roadSec > *:not(.amb-layer){position:relative;z-index:1}
+  .sec-garland{display:block;width:calc(100% + 36px);margin:-20px -18px 4px;height:auto;overflow:visible}
+  .scene .sdeco{position:absolute;bottom:26px;width:30px;height:38px;opacity:.95}
+  #roadSec[data-bg=night]{color:#f1ebdf}
   #roadSec[data-bg=night] h2{color:#f1ebdf} #roadSec[data-bg=night] .hint,#roadSec[data-bg=night] label.f{color:#c3bdb0}
   #roadSec[data-bg=night] .chip{color:#e6dfd2;border-color:rgba(255,255,255,.25)}
   #roadSec[data-bg=night] .chip.on{background:#f1ebdf;color:#2e3644;border-color:#f1ebdf}
@@ -139,6 +137,7 @@
   .tip{font-size:12.5px;line-height:1.7;color:var(--accent);min-height:18px;margin-top:8px}
   footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:10px 0;letter-spacing:1px}
 </style>
+<link rel="stylesheet" href="themes.css">
 </head>
 <body>
 <div class="wrap">
@@ -170,6 +169,8 @@
   </section>
 
   <section id="roadSec" data-bg="holiday">
+    <div class="amb-layer" id="secAmb"></div>
+    <svg class="sec-garland" id="secGarland" aria-hidden="true"></svg>
     <h2>请选择背景和交通工具</h2>
     <p class="hint">背景和小车，收礼人会跟着它一站一站往前走。</p>
     <label class="f">背景</label>
@@ -182,6 +183,7 @@
         <path d="M-10 46 Q100 30 200 42 T410 36" stroke="rgba(255,253,248,.9)" stroke-width="12" fill="none"/>
         <path d="M-10 46 Q100 30 200 42 T410 36" stroke="rgba(160,140,110,.35)" stroke-width="1.2" stroke-dasharray="2 8" fill="none"/>
       </svg>
+      <div id="sceneDeco"></div>
       <div class="mini-ride" id="miniRide"></div>
     </div>
   </section>
@@ -225,6 +227,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script src="rides.js"></script>
+<script src="art.js"></script>
 <script>
 const SUPABASE_URL = 'https://tqxddcpcpfvuufvcmyfq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable__nmS1lzYnkT_z6OpGGyG3Q_IZYtAC78';
@@ -284,8 +287,19 @@ function chips(id, data, get, set, dot){
   });
 }
 const roadSec = document.getElementById('roadSec'), miniRide = document.getElementById('miniRide');
+let lastBg = null;
 function preview(){
   roadSec.dataset.bg = bg;
+  if (bg !== lastBg) {
+    lastBg = bg;
+    drawGarland(document.getElementById('secGarland'), bg);
+    drawAmbient(document.getElementById('secAmb'), bg);
+    const d = ART[bg].deco, spots = [[2, 1], [24, .8], [52, 1.1], [80, .9], [93, 1.05]];
+    document.getElementById('sceneDeco').innerHTML = spots.map(([x, k], i) => {
+      const id = d[(i * 3 + 1) % d.length], w = ART_WIDE[id];
+      return `<div class="sdeco" style="left:${x}%;width:${(w ? 48 : 30) * k}px;height:${(w ? 29 : 38) * k}px;bottom:${i % 2 ? 30 : 20}px">${artUse(id)}</div>`;
+    }).join('');
+  }
   miniRide.innerHTML = `<div class="flip"><svg viewBox="0 0 96 56">${RIDES[ride].svg}</svg></div>`;
 }
 chips('bgRow', THEMES, () => bg, k => { bg = k; preview(); }, true);
