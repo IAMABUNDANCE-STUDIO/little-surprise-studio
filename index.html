@@ -156,7 +156,7 @@
 <header>
   <div class="eyebrow">A little journey of gifts</div>
   <h1 id="title">一路有惊喜</h1>
-  <p class="sub" id="sub">跟着小车慢慢走<br>每一站，都有一份心意在等你</p>
+  <p class="sub" id="sub">跟着指引探索旅途<br>每一站，都有一份心意</p>
   <div class="rule"></div>
 </header>
 
@@ -264,7 +264,7 @@ if (card) {
   const title = card.title || '一路有惊喜';
   document.getElementById('title').textContent = title;
   document.title = title + ' · Little Surprise Studio';
-  if (card.recipient_name) document.getElementById('sub').innerHTML = `给 ${esc(card.recipient_name)}<br>跟着小车慢慢走，每一站都有一份心意`;
+  if (card.recipient_name) document.getElementById('sub').innerHTML = `给 ${esc(card.recipient_name)} 的礼物<br>跟着指引探索旅途，每一站都有一份心意`;
   if (card.final_message) document.getElementById('lastWords').textContent = card.final_message;
   if (card.maker_name) document.getElementById('giftBack').href = 'make.html?to=' + encodeURIComponent(card.maker_name);
 }
