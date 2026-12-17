@@ -95,7 +95,7 @@
   .btn.ghost{background:transparent;color:var(--pine)}
   .bar-btns{display:flex;gap:10px;max-width:484px;margin:0 auto}
   .bar-btns .btn{margin:0;letter-spacing:2px}
-  .bar-btns #preview{flex:0 0 38%;background:rgba(255,253,248,.7)}
+  .bar-btns #preview{flex:0 0 34%;background:rgba(255,253,248,.7)}
   .err{color:#b0604a;font-size:13px;text-align:center;margin:0 0 8px;min-height:0}
 
   /* 完成弹窗 */
@@ -205,8 +205,8 @@
 <div class="bar">
   <p class="err" id="err"></p>
   <div class="bar-btns">
-    <button class="btn ghost" id="preview" type="button">先自己看看</button>
-    <button class="btn" id="save" type="button">确认做好，去分享</button>
+    <button class="btn ghost" id="preview" type="button">成品预览</button>
+    <button class="btn" id="save" type="button">确认完成，生成专属链接</button>
   </div>
 </div>
 
@@ -419,7 +419,7 @@ saveBtn.onclick = async () => {
     console.error(e);
     errEl.textContent = '保存没成功，请检查网络后再试一次';
   } finally {
-    saveBtn.disabled = false; saveBtn.textContent = '确认做好，去分享';
+    saveBtn.disabled = false; saveBtn.textContent = '确认完成，生成专属链接';
   }
 };
 /* ====== 分享 ====== */
