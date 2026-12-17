@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>藏一份小惊喜 · Little Surprise Studio</title>
+<title>亲手制作一份小惊喜 · Little Surprise Studio</title>
 <meta name="theme-color" content="#f4efe6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,6 +38,12 @@
   .eyebrow{font-family:var(--latin);font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--soft);margin-bottom:12px}
   h1{font-family:var(--serif);font-weight:600;font-size:26px;margin:0 0 10px;letter-spacing:4px;color:var(--pine)}
   .sub{font-family:var(--serif);font-size:14px;color:var(--soft);margin:0;letter-spacing:1px;line-height:1.9}
+  .pen{display:block;width:110px;height:36px;margin:-4px auto 6px;overflow:visible}
+  .pen .scribble{stroke-dasharray:130;stroke-dashoffset:130;animation:draw 3.2s ease-in-out infinite}
+  .pen .pencil{offset-path:path("M8 30 C20 18 30 34 42 24 S62 14 74 26 S96 30 104 20");offset-rotate:0deg;offset-anchor:0 0;
+               animation:move 3.2s ease-in-out infinite}
+  @keyframes draw{0%{stroke-dashoffset:130;opacity:.7}70%{stroke-dashoffset:0;opacity:.7}100%{stroke-dashoffset:0;opacity:0}}
+  @keyframes move{0%{offset-distance:0%}70%{offset-distance:100%}100%{offset-distance:100%}}
   .rule{width:28px;height:1px;background:var(--soft);opacity:.5;margin:18px auto 0}
 
   section{background:var(--paper);border-radius:18px;padding:20px 18px;margin-bottom:16px;
@@ -107,8 +113,16 @@
 <div class="wrap">
   <svg class="garland" id="garland" viewBox="0 0 400 120" aria-hidden="true"></svg>
   <header>
-    <div class="eyebrow">Make a little surprise</div>
-    <h1>藏一份小惊喜</h1>
+    <div class="eyebrow">Handmade · a little surprise</div>
+    <svg class="pen" viewBox="0 0 120 40" aria-hidden="true">
+      <path class="scribble" d="M8 30 C20 18 30 34 42 24 S62 14 74 26 S96 30 104 20" fill="none" stroke="#b5574b" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+      <g class="pencil">
+        <rect x="-3" y="-24" width="6" height="20" rx="1.2" fill="#c9a25a"/>
+        <rect x="-3" y="-27" width="6" height="4" rx="1" fill="#b5574b"/>
+        <path d="M-3 -4 L0 3 L3 -4 Z" fill="#e9d4a6"/><path d="M-1 -.5 L0 3 L1 -.5 Z" fill="#2f3a32"/>
+      </g>
+    </svg>
+    <h1>亲手制作一份小惊喜</h1>
     <p class="sub">每一站放一张照片、一句话，都可以自定义<br>做好后得到一条专属链接，可以预览，也可以分享</p>
     <div class="rule"></div>
   </header>
@@ -117,7 +131,7 @@
     <h2>写给谁</h2>
     <p class="hint">收礼人打开链接时，会先看到这些。</p>
     <label class="f" for="title">卡片标题</label>
-    <input type="text" id="title" maxlength="40" placeholder="比如：Merry Christmas、感谢一路有你" value="Merry Christmas">
+    <input type="text" id="title" maxlength="40" placeholder="比如：Merry Christmas、感谢一路有你">
     <label class="f" for="to">收礼人</label>
     <input type="text" id="to" maxlength="40" placeholder="比如：亲爱的小雨">
     <label class="f" for="from">你的署名</label>
@@ -323,7 +337,7 @@ saveBtn.onclick = async () => {
     saveBtn.textContent = '正在保存…';
     const v = id => document.getElementById(id).value.trim();
     const { error } = await db.from('cards').insert({
-      slug, title: v('title') || 'Merry Christmas', recipient_name: v('to') || null, maker_name: v('from') || null,
+      slug, title: v('title') || null, recipient_name: v('to') || null, maker_name: v('from') || null,
       background: bg, ride, gifts: out, final_message: v('last') || null
     });
     if (error) throw error;
