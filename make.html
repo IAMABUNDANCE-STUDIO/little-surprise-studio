@@ -87,15 +87,6 @@
        font-family:var(--serif);font-size:15px;letter-spacing:3px;padding:13px;border-radius:30px;cursor:pointer}
   .btn:disabled{opacity:.55;cursor:default}
   .btn.ghost{background:transparent;color:var(--pine)}
-  /* 每份礼物：两种方式 */
-  .modes{display:flex;background:#f3ede2;border-radius:20px;padding:3px;margin-bottom:12px}
-  .modes button{flex:1;border:0;background:none;border-radius:17px;padding:7px 0;font:inherit;font-size:12.5px;color:#7d756a;cursor:pointer;letter-spacing:1px}
-  .modes button.on{background:#fff;color:var(--pine);box-shadow:0 2px 6px -2px rgba(60,50,35,.25)}
-  .ai textarea{min-height:76px}
-  .ai .go{margin-top:10px;width:100%;border:1px solid var(--pine);background:transparent;color:var(--pine);border-radius:22px;padding:9px;
-          font-family:var(--serif);font-size:13.5px;letter-spacing:2px;cursor:pointer}
-  .ai .go:disabled{opacity:.45;cursor:default}
-  .ai .soon{font-size:12px;color:var(--soft);text-align:center;margin-top:8px;line-height:1.7}
   .err{color:#b0604a;font-size:13px;text-align:center;margin:0 0 8px;min-height:0}
 
   /* 完成弹窗 */
@@ -144,7 +135,7 @@
 
   <section>
     <h2>装礼物</h2>
-    <p class="hint">每份礼物可以自己放照片、写一句话；也可以只说说大概意思，让 AI 帮你配图、写句子。最多 8 份。</p>
+    <p class="hint">每份礼物 = 一张照片 + 一句话（照片可以不放）。最多 8 份。<br>照片可以是自己拍的，也可以用 AI 工具生成图片后再上传。</p>
     <div id="gifts"></div>
     <button class="add" id="add" type="button">＋ 再加一份礼物</button>
   </section>
@@ -239,7 +230,7 @@ chips('rideRow', RIDES, () => ride, k => ride = k, false);
 
 /* ====== 礼物列表 ====== */
 const NUM = '一二三四五六七八';
-let gifts = [];   // {mode:'own'|'ai', text, file(Blob|null), preview(url), idea}
+let gifts = [];   // {text, file(Blob|null), preview(url)}
 const box = document.getElementById('gifts');
 const camIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-2.5h5L16 7"/></svg>`;
 
@@ -252,13 +243,7 @@ function render(){
         <span class="gift-no">No.${i + 1} · <b>第${NUM[i]}站</b></span>
         ${gifts.length > 1 ? '<button class="del" type="button">删除</button>' : ''}
       </div>
-      <div class="modes"><button type="button" data-m="own" class="${g.mode === 'own' ? 'on' : ''}">自己放照片和话</button><button type="button" data-m="ai" class="${g.mode === 'ai' ? 'on' : ''}">让 AI 帮我</button></div>
-      <div class="ai" ${g.mode === 'ai' ? '' : 'hidden'}>
-        <textarea class="idea" maxlength="200" placeholder="随便说说你想表达的意思，大白话就行。比如：谢谢她今年总陪我散步"></textarea>
-        <button class="go" type="button" disabled>生成图片和句子</button>
-        <div class="soon">AI 配图功能即将推出 ✦ 现在可以先用“自己放照片和话”</div>
-      </div>
-      <div class="gift-body" ${g.mode === 'own' ? '' : 'hidden'}>
+      <div class="gift-body">
         <label class="pick">
           ${g.preview ? `<img src="${g.preview}" alt=""><button class="x" type="button" aria-label="去掉照片">×</button>` : camIcon + '<span>放一张<br>照片</span>'}
           <input type="file" accept="image/*" hidden>
@@ -268,8 +253,6 @@ function render(){
           <div class="count"><span>${g.text.length}</span> / ${MAX_TEXT}</div>
         </div>
       </div>`;
-    el.querySelectorAll('.modes button').forEach(b => b.onclick = () => { g.mode = b.dataset.m; render(); });
-    const idea = el.querySelector('.idea'); idea.value = g.idea; idea.oninput = () => g.idea = idea.value;
     const ta = el.querySelector('.gift-body textarea'); ta.value = g.text;
     ta.oninput = () => { g.text = ta.value; el.querySelector('.count span').textContent = ta.value.length; };
     el.querySelector('input[type=file]').onchange = async e => {
@@ -289,7 +272,7 @@ function render(){
   document.getElementById('add').disabled = gifts.length >= MAX_GIFTS;
   document.getElementById('add').textContent = gifts.length >= MAX_GIFTS ? '最多 8 份礼物' : '＋ 再加一份礼物';
 }
-function addGift(){ if (gifts.length < MAX_GIFTS) { gifts.push({mode:'own', text:'', file:null, preview:'', idea:''}); render(); } }
+function addGift(){ if (gifts.length < MAX_GIFTS) { gifts.push({text:'', file:null, preview:''}); render(); } }
 document.getElementById('add').onclick = () => { addGift(); box.lastElementChild.scrollIntoView({behavior:'smooth', block:'center'}); };
 addGift(); addGift(); addGift();
 
@@ -316,8 +299,7 @@ saveBtn.onclick = async () => {
   errEl.textContent = '';
   const empty = gifts.findIndex(g => !g.text.trim() && !g.file);
   if (empty >= 0) {
-    errEl.textContent = gifts[empty].mode === 'ai' ? `第${NUM[empty]}份礼物：AI 配图还没开放，请先切到“自己放照片和话”`
-                                                   : `第${NUM[empty]}份礼物还是空的：写一句话或放一张照片吧`;
+    errEl.textContent = `第${NUM[empty]}份礼物还是空的：写一句话或放一张照片吧`;
     return;
   }
   saveBtn.disabled = true;
