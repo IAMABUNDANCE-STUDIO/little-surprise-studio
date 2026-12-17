@@ -21,6 +21,24 @@
     color:var(--ink); background:var(--bg); transition:background .8s, color .6s;
   }
   /* ===== 背景主题：柔和大地色 ===== */
+  body[data-bg="holiday"]{
+    --bg:linear-gradient(180deg,#f3ede2 0%,#eee8dc 40%,#e4e6da 100%);
+    --ink:#2f3d33; --soft:#7c8378; --hill1:#dde3d6; --hill2:#c8d3c3;
+    --road:#fffcf6; --roadEdge:#e5dccb; --dash:#d8c9a8; --trail:#b5574b;
+    --leaf:#4f6b57; --leaf2:#3c5545; --trunk:#8a6a50; --accent:#b5574b; --petal:#e9d4a6; --gold:#d4ad62; --white:#fff;
+  }
+  body[data-bg="thanks"]{
+    --bg:linear-gradient(180deg,#f6eee1 0%,#f3e6d2 45%,#ecdcc2 100%);
+    --ink:#4a3f33; --soft:#8f7f6b; --hill1:#efdcc0; --hill2:#e2c6a0;
+    --road:#fffaf2; --roadEdge:#ead9bf; --dash:#dcc19a; --trail:#c98a52;
+    --leaf:#c98a52; --leaf2:#a8743f; --trunk:#8f6a4a; --accent:#d9a55f; --petal:#f3dfb8; --gold:#d9a55f; --white:#fff;
+  }
+  body[data-bg="love"]{
+    --bg:linear-gradient(180deg,#f7ece9 0%,#f4e6e3 45%,#efdcd8 100%);
+    --ink:#4d3c3c; --soft:#987f7d; --hill1:#f2dedb; --hill2:#e8cbc6;
+    --road:#fffaf8; --roadEdge:#efd9d4; --dash:#e3c1ba; --trail:#cf8a86;
+    --leaf:#b9b59a; --leaf2:#9a9a80; --trunk:#a88a76; --accent:#d69591; --petal:#f6dcd6; --gold:#e0b7a6; --white:#fff;
+  }
   body[data-bg="meadow"]{
     --bg:linear-gradient(180deg,#f4efe4 0%,#eef0e2 35%,#e3e8d3 100%);
     --ink:#3f4a3c; --soft:#7d8570; --hill1:#d7dfc2; --hill2:#bfcca4;
@@ -66,7 +84,8 @@
   /* ===== 小路 ===== */
   .world{position:relative;max-width:460px;margin:0 auto;overflow:hidden}
   .world > svg.map{display:block;width:100%;height:auto;position:relative}
-  .hills{position:absolute;left:-30%;width:160%;top:0;height:200px;z-index:0;pointer-events:none}
+  .hills{position:absolute;left:-30%;width:160%;top:0;height:200px;z-index:0;pointer-events:none;
+         -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
   .deco{position:absolute;pointer-events:none;transform:translate(-50%,-50%);z-index:1}
   .deco svg{display:block;width:100%;height:100%}
 
@@ -145,7 +164,7 @@
   footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:20px 0 50px;letter-spacing:1px}
 </style>
 </head>
-<body data-bg="snow">
+<body data-bg="holiday">
 
 <!-- ===== 插画素材（统一扁平柔和风） ===== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -211,6 +230,52 @@
       <path d="M6 28 L20 16 L34 28 V46 H6 Z" fill="var(--leaf2)"/>
       <path d="M3 29 L20 14 L37 29" stroke="var(--trunk)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
       <rect x="15" y="31" width="10" height="8" rx="1" fill="var(--accent)"/>
+    </symbol>
+    <symbol id="d-ornament" viewBox="0 0 40 50">
+      <path d="M20 0 V14" stroke="var(--soft)" stroke-width="1" opacity=".6"/>
+      <rect x="16.5" y="13" width="7" height="5" rx="1.2" fill="var(--gold)"/>
+      <circle cx="20" cy="30" r="12" fill="var(--accent)"/>
+      <path d="M8.5 27 Q20 32 31.5 27" stroke="var(--petal)" stroke-width="1.4" fill="none" opacity=".8"/>
+      <circle cx="15" cy="25" r="3" fill="#fff" opacity=".3"/>
+    </symbol>
+    <symbol id="d-ornament2" viewBox="0 0 40 50">
+      <path d="M20 0 V16" stroke="var(--soft)" stroke-width="1" opacity=".6"/>
+      <rect x="17" y="15" width="6" height="4" rx="1" fill="var(--gold)"/>
+      <circle cx="20" cy="29" r="10" fill="var(--gold)"/>
+      <circle cx="16" cy="25" r="2.5" fill="#fff" opacity=".35"/>
+    </symbol>
+    <symbol id="d-giftbox" viewBox="0 0 40 50">
+      <rect x="8" y="26" width="24" height="18" rx="2" fill="var(--leaf)"/>
+      <rect x="6" y="21" width="28" height="7" rx="2" fill="var(--leaf2)"/>
+      <rect x="18" y="21" width="4" height="23" fill="var(--accent)"/>
+      <path d="M20 21 Q12 12 15 18 Q16 21 20 21 Q28 12 25 18 Q24 21 20 21" stroke="var(--accent)" stroke-width="2" fill="none"/>
+    </symbol>
+    <symbol id="d-candle" viewBox="0 0 40 50">
+      <ellipse cx="20" cy="12" rx="9" ry="9" fill="var(--petal)" opacity=".45"/>
+      <path d="M20 6 Q23 11 20 15 Q17 11 20 6 Z" fill="var(--gold)"/>
+      <rect x="15" y="16" width="10" height="26" rx="2" fill="var(--white)" stroke="var(--roadEdge)"/>
+      <ellipse cx="20" cy="44" rx="11" ry="3" fill="var(--leaf2)" opacity=".5"/>
+    </symbol>
+    <symbol id="d-heart" viewBox="0 0 40 50">
+      <path d="M20 40 C8 31 5 24 5 19 A7.5 7.5 0 0 1 20 15 A7.5 7.5 0 0 1 35 19 C35 24 32 31 20 40 Z" fill="var(--accent)" opacity=".85"/>
+      <circle cx="13" cy="19" r="2.5" fill="#fff" opacity=".35"/>
+    </symbol>
+    <symbol id="d-heart-s" viewBox="0 0 40 50">
+      <path d="M20 34 C13 29 11 25 11 22 A4.5 4.5 0 0 1 20 20 A4.5 4.5 0 0 1 29 22 C29 25 27 29 20 34 Z" fill="var(--petal)" stroke="var(--accent)" stroke-width="1"/>
+    </symbol>
+    <symbol id="d-leaf" viewBox="0 0 40 50">
+      <path d="M20 44 V30" stroke="var(--trunk)" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M20 6 L23 15 L31 11 L28 20 L36 22 L28 27 L31 32 L22 30 L20 34 L18 30 L9 32 L12 27 L4 22 L12 20 L9 11 L17 15 Z" fill="var(--leaf)"/>
+      <path d="M20 10 V32 M20 22 L29 15 M20 22 L11 15" stroke="var(--leaf2)" stroke-width=".9" opacity=".6"/>
+    </symbol>
+    <symbol id="d-wheat" viewBox="0 0 40 50">
+      <path d="M20 47 V12" stroke="var(--leaf2)" stroke-width="1.4"/>
+      <g fill="var(--accent)">
+        <ellipse cx="17" cy="16" rx="2.4" ry="4.5" transform="rotate(-25 17 16)"/><ellipse cx="23" cy="16" rx="2.4" ry="4.5" transform="rotate(25 23 16)"/>
+        <ellipse cx="17" cy="24" rx="2.4" ry="4.5" transform="rotate(-25 17 24)"/><ellipse cx="23" cy="24" rx="2.4" ry="4.5" transform="rotate(25 23 24)"/>
+        <ellipse cx="17" cy="32" rx="2.4" ry="4.5" transform="rotate(-25 17 32)"/><ellipse cx="23" cy="32" rx="2.4" ry="4.5" transform="rotate(25 23 32)"/>
+        <ellipse cx="20" cy="9" rx="2.2" ry="4.2"/>
+      </g>
     </symbol>
   </defs>
 </svg>
@@ -321,6 +386,9 @@ if (card) {
 }
 
 const THEMES = {
+  holiday:{name:"圣诞限定 Holiday", deco:["d-pinesnow","d-ornament","d-giftbox","d-pine","d-ornament2","d-candle","d-pinesnow","d-star"]},
+  thanks: {name:"感恩 Thanks",      deco:["d-leaf","d-wheat","d-candle","d-round","d-leaf","d-sprig","d-wheat","d-leaf"]},
+  love:   {name:"爱意 Love",        deco:["d-heart","d-flower","d-heart-s","d-cloud","d-heart","d-sprig","d-heart-s","d-flower"]},
   meadow:{name:"草地 Meadow", deco:["d-round","d-flower","d-pine","d-sprig","d-round","d-flower","d-sprig","d-pine"]},
   snow:  {name:"雪山 Snow",   deco:["d-pinesnow","d-flake","d-mount","d-pinesnow","d-snowman","d-flake","d-pinesnow","d-mount"]},
   sky:   {name:"晴空 Sky",    deco:["d-cloud","d-bird","d-cloud","d-sprig","d-cloud","d-bird","d-flower","d-cloud"]},
@@ -329,7 +397,7 @@ const THEMES = {
 
 /* 小车插画：都画成朝左，往右开时自动翻转 */
 const RIDES = {
-  sleigh:{name:"小鹿雪橇", svg:`
+  sleigh:{name:"小鹿雪橇 · 圣诞限定", svg:`
     <g class="bob">
       <path d="M38 29 Q46 31 52 33" stroke="#8a6a50" stroke-width="1.2" fill="none"/>
       <g fill="#b08664">
@@ -389,12 +457,24 @@ const RIDES = {
       <path d="M32 18 Q48 23 64 18" stroke="#faf7f1" stroke-width="1.4" fill="none" opacity=".8"/>
       <path d="M44 40 L43 47 M52 40 L53 47" stroke="#8a6a50" stroke-width="1"/>
       <rect x="41" y="47" width="14" height="8" rx="1.5" fill="#a68464"/>
+    </g>`},
+  bubble:{name:"爱心梦幻泡泡", svg:`
+    <g class="bob">
+      <circle cx="48" cy="22" r="21" fill="#fff" opacity=".35" stroke="#e8c4be" stroke-width="1"/>
+      <path d="M48 36 C37 29 33 23 33 18 A7.5 7.5 0 0 1 48 14 A7.5 7.5 0 0 1 63 18 C63 23 59 29 48 36 Z" fill="#d69591"/>
+      <path d="M38 17 A5 5 0 0 1 44 13" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>
+      <path d="M36 12 A15 15 0 0 1 46 5" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8" stroke-linecap="round"/>
+      <path d="M48 43 V48" stroke="#a88a76" stroke-width="1"/>
+      <rect x="42" y="47" width="12" height="8" rx="1.5" fill="#e6cf9f"/><path d="M48 47 V55" stroke="#faf7f1" stroke-width="1.4"/>
+      <circle cx="20" cy="30" r="5" fill="#fff" opacity=".45" stroke="#e8c4be" stroke-width=".8"/>
+      <circle cx="76" cy="12" r="3.5" fill="#fff" opacity=".45" stroke="#e8c4be" stroke-width=".8"/>
+      <circle cx="80" cy="36" r="2.5" fill="#fff" opacity=".5" stroke="#e8c4be" stroke-width=".8"/>
     </g>`}
 };
 
 const params = new URLSearchParams(location.search);
 const wantBg = card ? card.background : params.get('bg'), wantRide = card ? card.ride : params.get('ride');
-let theme = THEMES[wantBg] ? wantBg : 'snow';
+let theme = THEMES[wantBg] ? wantBg : 'holiday';
 let rideKey = RIDES[wantRide] ? wantRide : 'sleigh';
 if (params.get('maker') === '0') document.querySelector('.maker').style.display = 'none';
 
