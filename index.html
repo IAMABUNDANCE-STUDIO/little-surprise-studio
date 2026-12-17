@@ -139,6 +139,9 @@
   .finale .eyebrow{color:#9a9082;margin-bottom:8px}
   .finale p{margin:0;font-family:var(--serif);font-size:16px;line-height:1.9;letter-spacing:1px}
   canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:38}
+  .loading{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:50;
+           background:#f4efe6;color:#7d756a;font-family:var(--serif);font-size:15px;letter-spacing:2px;line-height:2}
+  body.is-loading .loading{display:flex}
   footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:20px 0 50px;letter-spacing:1px}
 </style>
 </head>
@@ -213,7 +216,7 @@
 </svg>
 
 <div class="maker">
-  <div class="t">Maker preview · 选背景和小车（收礼人看不到这一栏）</div>
+  <div class="t">Maker preview · 示例预览 · <a href="make.html" style="color:#4a4640">去做一份自己的 →</a></div>
   <div class="row" id="bgRow"></div>
   <div class="row" id="rideRow"></div>
   <div class="row" id="numRow" style="margin-bottom:0"></div>
@@ -221,8 +224,8 @@
 
 <header>
   <div class="eyebrow">A little journey of gifts</div>
-  <h1>一路有惊喜</h1>
-  <p class="sub">跟着小车慢慢走<br>每一站，都有一份心意在等你</p>
+  <h1 id="title">一路有惊喜</h1>
+  <p class="sub" id="sub">跟着小车慢慢走<br>每一站，都有一份心意在等你</p>
   <div class="rule"></div>
 </header>
 
@@ -245,12 +248,14 @@
 
 <div class="finale" id="finale">
   <div class="eyebrow">The end · 旅程完成</div>
-  <p><span id="doneText"></span><br>谢谢你出现在我的这一年里</p>
+  <p><span id="doneText"></span><br><span id="lastWords">谢谢你出现在我的这一年里</span></p>
   <button class="btn ghost" id="replay">再走一遍</button>
 </div>
 
 <canvas id="fx"></canvas>
+<div class="loading" id="loading">正在打开礼物…</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script>
 /* ====== 示例内容（以后由制作者填写） ======
    photo 填图片网址就显示照片；留空就显示柔和底色 + 小插画 */
@@ -272,10 +277,48 @@ const allGifts = [
   {color:"#c9a36b", art:"d-sprig", bg:"linear-gradient(170deg,#efe0c4,#c4a170)", photo:"",
    text:"明年也要一起<br>去看海、吃好吃的、慢慢变好"}
 ];
-// 礼物数量可以是 1 个到很多个；预览时可在网址加 ?n=4 试试不同数量（默认 6 个）
-const N = Math.max(1, Math.min(allGifts.length, parseInt(new URLSearchParams(location.search).get('n')) || 6));
-const gifts = allGifts.slice(0, N);
-const FROM = "—— 爱你的朋友";
+
+/* ====== 真实卡片：网址带 ?c=专属码 时，从数据库读取 ====== */
+const SUPABASE_URL = 'https://tqxddcpcpfvuufvcmyfq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable__nmS1lzYnkT_z6OpGGyG3Q_IZYtAC78';
+const CARD_SLUG = new URLSearchParams(location.search).get('c');
+const esc = t => String(t || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+(async function(){
+  if (!CARD_SLUG) { boot(null); return; }
+  document.body.classList.add('is-loading');
+  document.querySelector('.maker').style.display = 'none';
+  try {
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const { data, error } = await db.rpc('get_card', { p_slug: CARD_SLUG });
+    if (error) throw error;
+    if (!data || !data.length) { document.getElementById('loading').innerHTML = '没有找到这份礼物<br>请确认链接是否完整'; return; }
+    document.body.classList.remove('is-loading');
+    boot(data[0]);
+  } catch (e) {
+    console.error(e);
+    document.getElementById('loading').innerHTML = '礼物暂时打不开<br>请稍后再试一次';
+  }
+})();
+
+function boot(card){
+let gifts;
+if (card) {
+  gifts = card.gifts.map((g, i) => ({ ...allGifts[i % allGifts.length], photo: g.photo || '',
+                                       text: esc(g.text).replace(/\n/g, '<br>') }));
+} else {
+  // 示例：礼物数量可以是 1 个到很多个；预览时可在网址加 ?n=4 试试不同数量（默认 6 个）
+  const N = Math.max(1, Math.min(allGifts.length, parseInt(new URLSearchParams(location.search).get('n')) || 6));
+  gifts = allGifts.slice(0, N);
+}
+const FROM = card && card.maker_name ? '—— ' + card.maker_name : "—— 爱你的朋友";
+if (card) {
+  const title = card.title || '一路有惊喜';
+  document.getElementById('title').textContent = title;
+  document.title = title + ' · Little Surprise Studio';
+  if (card.recipient_name) document.getElementById('sub').innerHTML = `给 ${esc(card.recipient_name)}<br>跟着小车慢慢走，每一站都有一份心意`;
+  if (card.final_message) document.getElementById('lastWords').textContent = card.final_message;
+}
 
 const THEMES = {
   meadow:{name:"草地 Meadow", deco:["d-round","d-flower","d-pine","d-sprig","d-round","d-flower","d-sprig","d-pine"]},
@@ -350,8 +393,9 @@ const RIDES = {
 };
 
 const params = new URLSearchParams(location.search);
-let theme = THEMES[params.get('bg')] ? params.get('bg') : 'snow';
-let rideKey = RIDES[params.get('ride')] ? params.get('ride') : 'sleigh';
+const wantBg = card ? card.background : params.get('bg'), wantRide = card ? card.ride : params.get('ride');
+let theme = THEMES[wantBg] ? wantBg : 'snow';
+let rideKey = RIDES[wantRide] ? wantRide : 'sleigh';
 if (params.get('maker') === '0') document.querySelector('.maker').style.display = 'none';
 
 /* ====== 画路 ====== */
@@ -495,7 +539,7 @@ function showCard(i){
   document.getElementById('stop').textContent = `Gift ${i + 1} of ${gifts.length}`;
   const ph = document.getElementById('photo');
   ph.style.background = g.bg;
-  ph.innerHTML = (g.photo ? `<img src="${g.photo}" alt="">`
+  ph.innerHTML = (g.photo ? `<img src="${esc(g.photo)}" alt="">`
                           : `<svg class="art" viewBox="0 0 40 50" style="--leaf:#fffaf2;--leaf2:#fffaf2;--trunk:#fffaf2;--petal:#fffaf2;--accent:rgba(255,250,242,.55);--white:rgba(255,255,255,.55)"><use href="#${g.art}"/></svg>`)
                + `<div class="quote">${g.text}</div>`;
   document.getElementById('from').textContent = FROM;
@@ -612,6 +656,7 @@ applyTheme(); setRide();
 })();
 
 setTimeout(() => driveTo(0, () => activate(0)), 1000);
+} // boot 结束
 </script>
 </body>
 </html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>做一份礼物 · Little Surprise Studio</title>
+<meta name="theme-color" content="#f4efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --serif:"Noto Serif SC","Songti SC","STSong","Source Han Serif SC",serif;
+    --latin:"Cormorant Garamond","Noto Serif SC",Georgia,serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;
+    --ink:#3f3a33; --soft:#8b8377; --line:#e2d9ca; --paper:#faf7f1; --accent:#c4876a; --sage:#8f9f74;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{min-height:100vh;font-family:var(--sans);color:var(--ink);
+       background:linear-gradient(180deg,#f4efe4 0%,#f2efe7 40%,#efe9dd 100%)}
+  .wrap{max-width:520px;margin:0 auto;padding:36px 18px 120px}
+
+  header{text-align:center;margin-bottom:26px}
+  .eyebrow{font-family:var(--latin);font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--soft);margin-bottom:12px}
+  h1{font-family:var(--serif);font-weight:600;font-size:26px;margin:0 0 10px;letter-spacing:4px}
+  .sub{font-family:var(--serif);font-size:14px;color:var(--soft);margin:0;letter-spacing:1px;line-height:1.9}
+  .rule{width:28px;height:1px;background:var(--soft);opacity:.5;margin:18px auto 0}
+
+  section{background:var(--paper);border-radius:18px;padding:20px 18px;margin-bottom:16px;
+          box-shadow:0 14px 30px -22px rgba(60,50,35,.35)}
+  h2{font-family:var(--serif);font-weight:600;font-size:16px;letter-spacing:2px;margin:0 0 4px}
+  .hint{font-size:12.5px;color:var(--soft);margin:0 0 14px;line-height:1.7}
+  label.f{display:block;font-size:13px;color:#6b6358;margin:14px 0 6px;letter-spacing:.5px}
+  label.f:first-of-type{margin-top:0}
+  input[type=text],textarea{width:100%;border:1px solid var(--line);background:#fffdf9;border-radius:10px;padding:11px 12px;
+        font:inherit;font-size:16px;color:var(--ink);outline:none;transition:border-color .2s}
+  input[type=text]:focus,textarea:focus{border-color:#b7a68c}
+  textarea{resize:vertical;min-height:84px;line-height:1.7;font-family:var(--serif);font-size:15px}
+  .count{text-align:right;font-size:11.5px;color:#b0a797;margin-top:4px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid #ddd4c6;background:transparent;border-radius:20px;padding:7px 15px;font:inherit;
+        font-size:13px;color:#6b6358;cursor:pointer;letter-spacing:.5px;display:flex;align-items:center;gap:7px}
+  .chip.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+  .dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
+
+  /* 礼盒卡片 */
+  .gift{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:#fffdf9}
+  .gift-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .gift-no{font-family:var(--latin);font-size:13px;letter-spacing:2px;color:var(--soft)}
+  .gift-no b{font-family:var(--serif);font-weight:400;font-size:13px;color:var(--ink);letter-spacing:1px}
+  .del{border:0;background:none;color:#b0a797;font:inherit;font-size:12.5px;cursor:pointer;padding:4px}
+  .gift-body{display:flex;gap:12px;align-items:flex-start}
+  .pick{flex:none;width:92px;height:115px;border-radius:10px;border:1px dashed #cfc3ae;background:#f6f1e7;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;position:relative;overflow:hidden;
+        color:#9a9082;font-size:12px;text-align:center;line-height:1.5}
+  .pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .pick svg{width:22px;height:22px}
+  .pick .x{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(40,36,30,.55);
+           color:#fff;font-size:14px;line-height:22px;padding:0;cursor:pointer;z-index:2}
+  .gift-body textarea{flex:1;min-height:115px}
+  .add{width:100%;margin-top:14px;border:1px dashed #c9bca5;background:transparent;border-radius:14px;padding:14px;
+       font-family:var(--serif);font-size:14px;letter-spacing:2px;color:#6b6358;cursor:pointer}
+  .add:disabled{opacity:.4;cursor:default}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+       background:rgba(244,239,230,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+       border-top:1px solid rgba(120,110,90,.15);z-index:20}
+  .btn{display:block;width:100%;max-width:484px;margin:0 auto;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+       font-family:var(--serif);font-size:15px;letter-spacing:3px;padding:13px;border-radius:30px;cursor:pointer}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .err{color:#b0604a;font-size:13px;text-align:center;margin:0 0 8px;min-height:0}
+
+  /* 完成弹窗 */
+  .overlay{position:fixed;inset:0;background:rgba(40,36,30,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+           display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .4s;z-index:40}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .done{width:100%;max-width:360px;background:var(--paper);border-radius:18px;padding:28px 22px 22px;text-align:center;
+        box-shadow:0 30px 60px -20px rgba(40,30,20,.45)}
+  .done p{font-family:var(--serif);font-size:14px;color:var(--soft);line-height:1.9;margin:0 0 16px}
+  .link{word-break:break-all;background:#fffdf9;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13.5px;
+        color:var(--ink);margin-bottom:14px;user-select:all;-webkit-user-select:all}
+  .done .btn{margin-top:10px}
+  .progress{font-family:var(--serif);font-size:14px;color:var(--soft);letter-spacing:1px}
+  footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:10px 0;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Make a little journey</div>
+    <h1>做一份礼物小路</h1>
+    <p class="sub">每一站放一张照片、一句话<br>做好后会得到一条专属链接</p>
+    <div class="rule"></div>
+  </header>
+
+  <section>
+    <h2>写给谁</h2>
+    <p class="hint">收礼人打开链接时，会先看到这些。</p>
+    <label class="f" for="title">卡片标题</label>
+    <input type="text" id="title" maxlength="40" placeholder="一路有惊喜" value="一路有惊喜">
+    <label class="f" for="to">收礼人</label>
+    <input type="text" id="to" maxlength="40" placeholder="比如：亲爱的小雨">
+    <label class="f" for="from">你的署名</label>
+    <input type="text" id="from" maxlength="40" placeholder="比如：爱你的 Sharon">
+  </section>
+
+  <section>
+    <h2>选一条路</h2>
+    <p class="hint">背景和小车，收礼人会跟着它一站一站往前走。</p>
+    <label class="f">背景</label>
+    <div class="chips" id="bgRow"></div>
+    <label class="f">交通工具</label>
+    <div class="chips" id="rideRow"></div>
+  </section>
+
+  <section>
+    <h2>装礼物</h2>
+    <p class="hint">每份礼物 = 一张照片 + 一句话（照片可以不放）。最多 8 份。</p>
+    <div id="gifts"></div>
+    <button class="add" id="add" type="button">＋ 再加一份礼物</button>
+  </section>
+
+  <section>
+    <h2>最后一句话</h2>
+    <p class="hint">所有礼物拆完、礼花放完之后出现。</p>
+    <textarea id="last" maxlength="200" placeholder="谢谢你出现在我的这一年里">谢谢你出现在我的这一年里</textarea>
+  </section>
+
+  <footer>made with love · Little Surprise Studio</footer>
+</div>
+
+<div class="bar">
+  <p class="err" id="err"></p>
+  <button class="btn" id="save" type="button">完成，生成专属链接</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="done">
+    <div class="eyebrow">Ready to send</div>
+    <h1 style="font-size:22px">礼物做好啦</h1>
+    <p>把这条链接发给 TA<br>对方点开就能一站一站拆礼物</p>
+    <div class="link" id="link"></div>
+    <button class="btn" id="copy" type="button">复制链接</button>
+    <button class="btn ghost" id="open" type="button">先自己看看</button>
+    <button class="btn ghost" id="again" type="button" style="border:0;font-size:13px">再做一份</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = 'https://tqxddcpcpfvuufvcmyfq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable__nmS1lzYnkT_z6OpGGyG3Q_IZYtAC78';
+const MAX_GIFTS = 8, MAX_TEXT = 120;
+
+const THEMES = {
+  meadow:{name:"草地", c:"#cdd8b4"}, snow:{name:"雪山", c:"#dfe6e8"},
+  sky:{name:"晴空", c:"#ead9c8"},   night:{name:"星夜", c:"#3b4453"}
+};
+const RIDES = { sleigh:"小鹿雪橇", train:"小火车", van:"复古小车", balloon:"热气球" };
+let bg = 'snow', ride = 'sleigh';
+
+function chips(id, data, get, set, dot){
+  const row = document.getElementById(id); row.innerHTML = '';
+  Object.entries(data).forEach(([k, v]) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'chip' + (get() === k ? ' on' : '');
+    b.innerHTML = (dot ? `<span class="dot" style="background:${v.c}"></span>` : '') + (v.name || v);
+    b.onclick = () => { set(k); chips(id, data, get, set, dot); };
+    row.appendChild(b);
+  });
+}
+chips('bgRow', THEMES, () => bg, k => bg = k, true);
+chips('rideRow', RIDES, () => ride, k => ride = k, false);
+
+/* ====== 礼物列表 ====== */
+const NUM = '一二三四五六七八';
+let gifts = [];   // {text, file(Blob|null), preview(url)}
+const box = document.getElementById('gifts');
+const camIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-2.5h5L16 7"/></svg>`;
+
+function render(){
+  box.innerHTML = '';
+  gifts.forEach((g, i) => {
+    const el = document.createElement('div'); el.className = 'gift';
+    el.innerHTML = `
+      <div class="gift-top">
+        <span class="gift-no">No.${i + 1} · <b>第${NUM[i]}站</b></span>
+        ${gifts.length > 1 ? '<button class="del" type="button">删除</button>' : ''}
+      </div>
+      <div class="gift-body">
+        <label class="pick">
+          ${g.preview ? `<img src="${g.preview}" alt=""><button class="x" type="button" aria-label="去掉照片">×</button>` : camIcon + '<span>放一张<br>照片</span>'}
+          <input type="file" accept="image/*" hidden>
+        </label>
+        <div style="flex:1">
+          <textarea maxlength="${MAX_TEXT}" placeholder="想对 TA 说的一句话…"></textarea>
+          <div class="count"><span>${g.text.length}</span> / ${MAX_TEXT}</div>
+        </div>
+      </div>`;
+    const ta = el.querySelector('textarea'); ta.value = g.text;
+    ta.oninput = () => { g.text = ta.value; el.querySelector('.count span').textContent = ta.value.length; };
+    el.querySelector('input[type=file]').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const pick = el.querySelector('.pick'); pick.querySelector('span') && (pick.querySelector('span').textContent = '处理中…');
+      g.file = await shrink(f);
+      if (g.preview) URL.revokeObjectURL(g.preview);
+      g.preview = URL.createObjectURL(g.file);
+      render();
+    };
+    const x = el.querySelector('.x');
+    if (x) x.onclick = e => { e.preventDefault(); e.stopPropagation(); URL.revokeObjectURL(g.preview); g.file = null; g.preview = ''; render(); };
+    const del = el.querySelector('.del');
+    if (del) del.onclick = () => { gifts.splice(i, 1); render(); };
+    box.appendChild(el);
+  });
+  document.getElementById('add').disabled = gifts.length >= MAX_GIFTS;
+  document.getElementById('add').textContent = gifts.length >= MAX_GIFTS ? '最多 8 份礼物' : '＋ 再加一份礼物';
+}
+function addGift(){ if (gifts.length < MAX_GIFTS) { gifts.push({text:'', file:null, preview:''}); render(); } }
+document.getElementById('add').onclick = () => { addGift(); box.lastElementChild.scrollIntoView({behavior:'smooth', block:'center'}); };
+addGift(); addGift(); addGift();
+
+/* 照片压缩：长边最多 1600px，转成 JPEG，手机原图也能很快上传 */
+async function shrink(file){
+  try {
+    const bmp = await createImageBitmap(file, {imageOrientation:'from-image'});
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    return blob || file;
+  } catch (e) { return file; }   // 读不了就原样上传
+}
+
+/* ====== 保存 ====== */
+const errEl = document.getElementById('err'), saveBtn = document.getElementById('save');
+function makeSlug(){
+  const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(10)), n => a[n % a.length]).join('');
+}
+saveBtn.onclick = async () => {
+  errEl.textContent = '';
+  const empty = gifts.findIndex(g => !g.text.trim() && !g.file);
+  if (empty >= 0) { errEl.textContent = `第${NUM[empty]}份礼物还是空的：写一句话或放一张照片吧`; return; }
+  saveBtn.disabled = true;
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const slug = makeSlug();
+  try {
+    const out = [];
+    for (let i = 0; i < gifts.length; i++){
+      const g = gifts[i];
+      let photo = '';
+      if (g.file){
+        saveBtn.textContent = `正在上传照片 ${i + 1} / ${gifts.length}…`;
+        const ext = g.file.type === 'image/jpeg' ? 'jpg' : (g.file.type.split('/')[1] || 'jpg');
+        const path = `${slug}/${i + 1}.${ext}`;
+        const { error } = await db.storage.from('gift-photos').upload(path, g.file, {contentType: g.file.type || 'image/jpeg'});
+        if (error) throw error;
+        photo = db.storage.from('gift-photos').getPublicUrl(path).data.publicUrl;
+      }
+      out.push({photo, text: g.text.trim()});
+    }
+    saveBtn.textContent = '正在保存…';
+    const v = id => document.getElementById(id).value.trim();
+    const { error } = await db.from('cards').insert({
+      slug, title: v('title') || '一路有惊喜', recipient_name: v('to') || null, maker_name: v('from') || null,
+      background: bg, ride, gifts: out, final_message: v('last') || null
+    });
+    if (error) throw error;
+    const url = `${location.origin}/?c=${slug}`;
+    document.getElementById('link').textContent = url;
+    document.getElementById('open').onclick = () => window.open(url, '_blank');
+    document.getElementById('overlay').classList.add('show');
+  } catch (e) {
+    console.error(e);
+    errEl.textContent = '保存没成功，请检查网络后再试一次';
+  } finally {
+    saveBtn.disabled = false; saveBtn.textContent = '完成，生成专属链接';
+  }
+};
+document.getElementById('copy').onclick = async () => {
+  const url = document.getElementById('link').textContent, b = document.getElementById('copy');
+  try { await navigator.clipboard.writeText(url); b.textContent = '已复制 ✓'; }
+  catch (e) { b.textContent = '请长按上面的链接复制'; }
+  setTimeout(() => b.textContent = '复制链接', 2200);
+};
+document.getElementById('again').onclick = () => location.reload();
+</script>
+</body>
+</html>
