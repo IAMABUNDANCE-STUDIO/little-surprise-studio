@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>你收到一份小惊喜 · Little Surprise Studio</title>
+<meta name="description" content="有人亲手为你准备了一路的礼物，点开一站一站拆吧。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Little Surprise Studio">
+<meta property="og:title" content="你收到一份小惊喜">
+<meta property="og:description" content="有人亲手为你准备了一路的礼物，点开一站一站拆吧。">
+<meta property="og:image" content="https://little-surprise-studio.vercel.app/og/envelope-thanks.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://little-surprise-studio.vercel.app/og/envelope-thanks.png">
+<style>body{margin:0;background:#f4efe6}</style>
+<script>
+  // 分享卡片用的入口：先给聊天软件看信封预览图，再把收礼人带到真正的礼物页
+  var c = new URLSearchParams(location.search).get('c') || '';
+  location.replace('/' + (c ? '?c=' + encodeURIComponent(c) : ''));
+</script>
+</head>
+<body></body>
+</html>

@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Little Surprise Studio · 一路有惊喜</title>
 <meta name="theme-color" content="#f4efe6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Little Surprise Studio">
+<meta property="og:title" content="你收到一份小惊喜">
+<meta property="og:description" content="有人亲手为你准备了一路的礼物，点开一站一站拆吧。">
+<meta property="og:image" content="https://little-surprise-studio.vercel.app/og/envelope-holiday.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
@@ -142,6 +148,7 @@
   .photo .quote{position:absolute;left:0;right:0;bottom:0;padding:60px 24px 26px;
         background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.22));color:#fffdf8;text-align:center;
         font-family:var(--serif);font-size:17px;line-height:1.9;letter-spacing:1px;text-shadow:0 1px 8px rgba(0,0,0,.18)}
+  .photo .quote.on-photo{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.5));padding-top:80px}
   @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:.9}}
   .meta{padding:16px 22px 22px;text-align:center}
   .stop{font-family:var(--latin);font-size:12px;letter-spacing:3px;color:#9a9082;text-transform:uppercase;margin:0}
@@ -161,6 +168,8 @@
   .loading{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:50;
            background:#f4efe6;color:#7d756a;font-family:var(--serif);font-size:15px;letter-spacing:2px;line-height:2}
   body.is-loading .loading{display:flex}
+  .pv{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:45;background:rgba(47,74,58,.9);color:#faf7f1;font-size:12px;
+      letter-spacing:1px;padding:7px 14px;border-radius:20px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
   footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:20px 0 50px;letter-spacing:1px}
 </style>
 </head>
@@ -321,6 +330,7 @@
 <div class="loading" id="loading">正在打开礼物…</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="rides.js"></script>
 <script>
 /* ====== 示例内容（以后由制作者填写） ======
    photo 填图片网址就显示照片；留空就显示柔和底色 + 小插画 */
@@ -350,6 +360,17 @@ const CARD_SLUG = new URLSearchParams(location.search).get('c');
 const esc = t => String(t || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
 (async function(){
+  if (new URLSearchParams(location.search).get('preview') === '1') {   // 制作页“先自己看看”：内容只在本机
+    let card = null;
+    try { card = JSON.parse(localStorage.getItem('lss_preview')); } catch (e) {}
+    document.querySelector('.maker').style.display = 'none';
+    if (card) {
+      const tag = document.createElement('div'); tag.className = 'pv';
+      tag.textContent = '预览中 · 关掉这一页可回去修改';
+      document.body.appendChild(tag);
+      boot(card); return;
+    }
+  }
   if (!CARD_SLUG) { boot(null); return; }
   document.body.classList.add('is-loading');
   document.querySelector('.maker').style.display = 'none';
@@ -395,82 +416,7 @@ const THEMES = {
   night: {name:"星夜 Night",  deco:["d-star","d-moon","d-pine","d-star","d-house","d-star","d-pine","d-star"]}
 };
 
-/* 小车插画：都画成朝左，往右开时自动翻转 */
-const RIDES = {
-  sleigh:{name:"小鹿雪橇 · 圣诞限定", svg:`
-    <g class="bob">
-      <path d="M38 29 Q46 31 52 33" stroke="#8a6a50" stroke-width="1.2" fill="none"/>
-      <g fill="#b08664">
-        <ellipse cx="26" cy="30" rx="13" ry="7"/>
-        <path d="M15 28 Q11 20 11 14 L17 13 Q18 21 20 26 Z"/>
-        <ellipse cx="11" cy="12" rx="5.5" ry="4"/>
-        <path d="M6 12 Q3 12 3 10 Q5 9 7 10 Z"/>
-      </g>
-      <g stroke="#b08664" stroke-width="2.4" stroke-linecap="round">
-        <path d="M17 35 L15 46 M22 36 L22 46 M31 36 L32 46 M36 34 L38 45"/>
-      </g>
-      <g stroke="#8a6a50" stroke-width="1.3" fill="none" stroke-linecap="round">
-        <path d="M12 8 Q13 3 17 1 M14 5 L17 4 M10 8 Q8 4 9 1 M9 4 L6 3"/>
-      </g>
-      <circle cx="8.5" cy="11" r=".9" fill="#3f3a33"/>
-      <path d="M18 20 Q23 23 28 22" stroke="#c4876a" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M50 26 H82 Q90 26 90 34 V40 H52 Q48 40 48 36 Z" fill="#c4876a"/>
-      <path d="M50 26 H82 Q90 26 90 30 H50 Z" fill="#d79c7f"/>
-      <rect x="58" y="16" width="11" height="10" rx="1.5" fill="#9aab88"/>
-      <rect x="70" y="19" width="9" height="7" rx="1.5" fill="#e6cf9f"/>
-      <path d="M63.5 16 V26 M58 21 H69" stroke="#faf7f1" stroke-width="1.3"/>
-      <path d="M46 47 H88 Q94 47 94 41" stroke="#6f5e4f" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M56 40 V47 M82 40 V47" stroke="#6f5e4f" stroke-width="1.6"/>
-    </g>`},
-  train:{name:"小火车", svg:`
-    <g class="bob">
-      <rect x="6" y="24" width="34" height="18" rx="6" fill="#c4876a"/>
-      <rect x="12" y="13" width="7" height="12" rx="2" fill="#6f5e4f"/>
-      <rect x="10" y="10" width="11" height="4" rx="2" fill="#6f5e4f"/>
-      <rect x="34" y="14" width="18" height="28" rx="3" fill="#9aab88"/>
-      <rect x="32" y="11" width="22" height="5" rx="2.5" fill="#6f5e4f"/>
-      <rect x="38" y="19" width="10" height="8" rx="2" fill="#faf7f1"/>
-      <circle cx="5" cy="31" r="2.5" fill="#efd7a1"/>
-      <path d="M52 36 H60" stroke="#6f5e4f" stroke-width="2"/>
-      <rect x="59" y="20" width="32" height="22" rx="4" fill="#e6cf9f"/>
-      <rect x="64" y="25" width="9" height="8" rx="2" fill="#faf7f1"/><rect x="77" y="25" width="9" height="8" rx="2" fill="#faf7f1"/>
-      <g fill="#4a4640"><circle cx="15" cy="45" r="5"/><circle cx="30" cy="45" r="5"/><circle cx="45" cy="45" r="5"/><circle cx="67" cy="45" r="5"/><circle cx="83" cy="45" r="5"/></g>
-      <g fill="#faf7f1"><circle cx="15" cy="45" r="1.6"/><circle cx="30" cy="45" r="1.6"/><circle cx="45" cy="45" r="1.6"/><circle cx="67" cy="45" r="1.6"/><circle cx="83" cy="45" r="1.6"/></g>
-      <g fill="#fff" opacity=".8"><circle cx="16" cy="5" r="3"/><circle cx="22" cy="1" r="2.2"/></g>
-    </g>`},
-  van:{name:"复古小车", svg:`
-    <g class="bob">
-      <path d="M44 4 L55 18 H33 Z" fill="#7d9183"/><path d="M44 9 L51 18 H37 Z" fill="#6a7d70"/>
-      <path d="M16 20 H74 Q84 20 86 30 L88 40 H8 L10 30 Q12 20 16 20 Z" fill="#93a7b0"/>
-      <path d="M8 36 H88 V40 Q88 44 84 44 H12 Q8 44 8 40 Z" fill="#faf7f1"/>
-      <path d="M14 31 Q15 24 20 24 H34 V32 H14 Z" fill="#e8eef0"/>
-      <rect x="38" y="24" width="16" height="8" rx="1.5" fill="#e8eef0"/><rect x="58" y="24" width="16" height="8" rx="1.5" fill="#e8eef0"/>
-      <rect x="18" y="18" width="56" height="2.4" rx="1" fill="#6f5e4f"/>
-      <circle cx="9.5" cy="34" r="2" fill="#efd7a1"/>
-      <g fill="#4a4640"><circle cx="24" cy="45" r="6"/><circle cx="72" cy="45" r="6"/></g>
-      <g fill="#d8d2c6"><circle cx="24" cy="45" r="2.2"/><circle cx="72" cy="45" r="2.2"/></g>
-    </g>`},
-  balloon:{name:"热气球", svg:`
-    <g class="bob">
-      <path d="M48 0 C30 0 26 16 32 26 C36 32 42 36 44 40 H52 C54 36 60 32 64 26 C70 16 66 0 48 0 Z" fill="#e6cf9f"/>
-      <path d="M48 0 C42 4 40 20 44 40 H52 C56 20 54 4 48 0 Z" fill="#c4876a"/>
-      <path d="M32 18 Q48 23 64 18" stroke="#faf7f1" stroke-width="1.4" fill="none" opacity=".8"/>
-      <path d="M44 40 L43 47 M52 40 L53 47" stroke="#8a6a50" stroke-width="1"/>
-      <rect x="41" y="47" width="14" height="8" rx="1.5" fill="#a68464"/>
-    </g>`},
-  bubble:{name:"爱心梦幻泡泡", svg:`
-    <g class="bob">
-      <circle cx="48" cy="22" r="21" fill="#fff" opacity=".35" stroke="#e8c4be" stroke-width="1"/>
-      <path d="M48 36 C37 29 33 23 33 18 A7.5 7.5 0 0 1 48 14 A7.5 7.5 0 0 1 63 18 C63 23 59 29 48 36 Z" fill="#d69591"/>
-      <path d="M38 17 A5 5 0 0 1 44 13" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>
-      <path d="M36 12 A15 15 0 0 1 46 5" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8" stroke-linecap="round"/>
-      <path d="M48 43 V48" stroke="#a88a76" stroke-width="1"/>
-      <rect x="42" y="47" width="12" height="8" rx="1.5" fill="#e6cf9f"/><path d="M48 47 V55" stroke="#faf7f1" stroke-width="1.4"/>
-      <circle cx="20" cy="30" r="5" fill="#fff" opacity=".45" stroke="#e8c4be" stroke-width=".8"/>
-      <circle cx="76" cy="12" r="3.5" fill="#fff" opacity=".45" stroke="#e8c4be" stroke-width=".8"/>
-      <circle cx="80" cy="36" r="2.5" fill="#fff" opacity=".5" stroke="#e8c4be" stroke-width=".8"/>
-    </g>`}
-};
+
 
 const params = new URLSearchParams(location.search);
 const wantBg = card ? card.background : params.get('bg'), wantRide = card ? card.ride : params.get('ride');
@@ -621,7 +567,7 @@ function showCard(i){
   ph.style.background = g.bg;
   ph.innerHTML = (g.photo ? `<img src="${esc(g.photo)}" alt="">`
                           : `<svg class="art" viewBox="0 0 40 50" style="--leaf:#fffaf2;--leaf2:#fffaf2;--trunk:#fffaf2;--petal:#fffaf2;--accent:rgba(255,250,242,.55);--white:rgba(255,255,255,.55)"><use href="#${g.art}"/></svg>`)
-               + `<div class="quote">${g.text}</div>`;
+               + `<div class="quote${g.photo ? ' on-photo' : ''}">${g.text}</div>`;
   document.getElementById('from').textContent = FROM;
   const fresh = (i === current && openedCount === i + 1);
   document.getElementById('close').textContent = !fresh ? '收下啦' : (i === gifts.length - 1 ? '收下最后一份' : '收下啦，继续出发');

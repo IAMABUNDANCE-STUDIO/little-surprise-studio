@@ -93,6 +93,9 @@
        font-family:var(--serif);font-size:15px;letter-spacing:3px;padding:13px;border-radius:30px;cursor:pointer}
   .btn:disabled{opacity:.55;cursor:default}
   .btn.ghost{background:transparent;color:var(--pine)}
+  .bar-btns{display:flex;gap:10px;max-width:484px;margin:0 auto}
+  .bar-btns .btn{margin:0;letter-spacing:2px}
+  .bar-btns #preview{flex:0 0 38%;background:rgba(255,253,248,.7)}
   .err{color:#b0604a;font-size:13px;text-align:center;margin:0 0 8px;min-height:0}
 
   /* 完成弹窗 */
@@ -106,6 +109,34 @@
         color:var(--ink);margin-bottom:14px;user-select:all;-webkit-user-select:all}
   .done .btn{margin-top:10px}
   .progress{font-family:var(--serif);font-size:14px;color:var(--soft);letter-spacing:1px}
+  /* 背景 & 小车实时预览 */
+  #roadSec{transition:background .6s,color .6s}
+  #roadSec[data-bg=holiday]{background:linear-gradient(180deg,#f6f1e7,#e4e6da)}
+  #roadSec[data-bg=thanks]{background:linear-gradient(180deg,#f8f0e3,#ecdcc2)}
+  #roadSec[data-bg=love]{background:linear-gradient(180deg,#f9efec,#efdcd8)}
+  #roadSec[data-bg=meadow]{background:linear-gradient(180deg,#f6f2e8,#e3e8d3)}
+  #roadSec[data-bg=snow]{background:linear-gradient(180deg,#e9eef0,#f8f6f1)}
+  #roadSec[data-bg=sky]{background:linear-gradient(180deg,#dfe8ec,#f5efe6)}
+  #roadSec[data-bg=night]{background:linear-gradient(180deg,#2e3644,#4a5262);color:#f1ebdf}
+  #roadSec[data-bg=night] h2{color:#f1ebdf} #roadSec[data-bg=night] .hint,#roadSec[data-bg=night] label.f{color:#c3bdb0}
+  #roadSec[data-bg=night] .chip{color:#e6dfd2;border-color:rgba(255,255,255,.25)}
+  #roadSec[data-bg=night] .chip.on{background:#f1ebdf;color:#2e3644;border-color:#f1ebdf}
+  .scene{position:relative;height:92px;margin:16px -18px -20px;overflow:hidden;border-radius:0 0 18px 18px}
+  .scene svg.road{position:absolute;left:0;right:0;bottom:0;width:100%;height:60px}
+  .mini-ride{position:absolute;bottom:22px;left:8%;width:84px;height:50px;animation:drive 7s ease-in-out infinite}
+  .mini-ride svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 4px rgba(50,40,30,.18))}
+  .mini-ride .bob{animation:jiggle .4s ease-in-out infinite}
+  @keyframes jiggle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+  @keyframes drive{0%,3%{left:6%}47%,53%{left:70%}97%,100%{left:6%}}
+  .mini-ride .flip{width:100%;height:100%;animation:flip 7s steps(1,end) infinite}
+  @keyframes flip{0%{transform:scaleX(-1)}50%{transform:scaleX(1)}100%{transform:scaleX(-1)}}
+  /* 分享 */
+  .env{width:100%;border-radius:10px;display:block;margin:0 0 14px;box-shadow:0 10px 22px -14px rgba(40,30,20,.5)}
+  .share-row{display:flex;gap:8px;margin-top:10px}
+  .share-row button{flex:1;border:1px solid var(--line);background:#fffdf9;border-radius:14px;padding:10px 0 8px;cursor:pointer;
+        font:inherit;font-size:12px;color:#6b6358;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .share-row svg{width:22px;height:22px}
+  .tip{font-size:12.5px;line-height:1.7;color:var(--accent);min-height:18px;margin-top:8px}
   footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:10px 0;letter-spacing:1px}
 </style>
 </head>
@@ -138,13 +169,21 @@
     <input type="text" id="from" maxlength="40" placeholder="比如：爱你的 Sharon">
   </section>
 
-  <section>
+  <section id="roadSec" data-bg="holiday">
     <h2>请选择背景和交通工具</h2>
     <p class="hint">背景和小车，收礼人会跟着它一站一站往前走。</p>
     <label class="f">背景</label>
     <div class="chips" id="bgRow"></div>
     <label class="f">交通工具</label>
     <div class="chips" id="rideRow"></div>
+    <div class="scene" aria-hidden="true">
+      <svg class="road" viewBox="0 0 400 60" preserveAspectRatio="none">
+        <path d="M-10 40 Q100 22 200 36 T410 30 V60 H-10 Z" fill="rgba(255,255,255,.35)"/>
+        <path d="M-10 46 Q100 30 200 42 T410 36" stroke="rgba(255,253,248,.9)" stroke-width="12" fill="none"/>
+        <path d="M-10 46 Q100 30 200 42 T410 36" stroke="rgba(160,140,110,.35)" stroke-width="1.2" stroke-dasharray="2 8" fill="none"/>
+      </svg>
+      <div class="mini-ride" id="miniRide"></div>
+    </div>
   </section>
 
   <section>
@@ -165,22 +204,27 @@
 
 <div class="bar">
   <p class="err" id="err"></p>
-  <button class="btn" id="save" type="button">完成，生成专属链接</button>
+  <div class="bar-btns">
+    <button class="btn ghost" id="preview" type="button">先自己看看</button>
+    <button class="btn" id="save" type="button">确认做好，去分享</button>
+  </div>
 </div>
 
 <div class="overlay" id="overlay">
   <div class="done">
     <div class="eyebrow">Ready to send</div>
     <h1 style="font-size:22px">礼物做好啦</h1>
-    <p>把这条链接发给 TA<br>对方点开就能一站一站拆礼物</p>
-    <div class="link" id="link"></div>
-    <button class="btn" id="copy" type="button">复制链接</button>
-    <button class="btn ghost" id="open" type="button">先自己看看</button>
+    <img class="env" id="env" alt="">
+    <p>把这份小惊喜发给 TA 吧<br>对方点开就能一站一站拆礼物</p>
+    <button class="btn" id="share" type="button">分享给 TA</button>
+    <div class="tip" id="tip"></div>
+    <div class="link" id="link" hidden></div>
     <button class="btn ghost" id="again" type="button" style="border:0;font-size:13px">再做一份</button>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="rides.js"></script>
 <script>
 const SUPABASE_URL = 'https://tqxddcpcpfvuufvcmyfq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable__nmS1lzYnkT_z6OpGGyG3Q_IZYtAC78';
@@ -192,7 +236,7 @@ const THEMES = {
   meadow:{name:"草地", c:"#cdd8b4"}, snow:{name:"雪山", c:"#dfe6e8"},
   sky:{name:"晴空", c:"#ead9c8"},   night:{name:"星夜", c:"#3b4453"}
 };
-const RIDES = { sleigh:"小鹿雪橇 <small>圣诞限定</small>", train:"小火车", van:"复古小车", balloon:"热气球", bubble:"爱心梦幻泡泡" };
+const RIDE_NAMES = { sleigh:"小鹿雪橇 <small>圣诞限定</small>", train:"小火车", van:"复古小车", balloon:"热气球", bubble:"爱心梦幻泡泡" };
 let bg = 'holiday', ride = 'sleigh';
 
 /* 节日花环：松枝 + 挂球 + 暖色小灯 */
@@ -239,8 +283,14 @@ function chips(id, data, get, set, dot){
     row.appendChild(b);
   });
 }
-chips('bgRow', THEMES, () => bg, k => bg = k, true);
-chips('rideRow', RIDES, () => ride, k => ride = k, false);
+const roadSec = document.getElementById('roadSec'), miniRide = document.getElementById('miniRide');
+function preview(){
+  roadSec.dataset.bg = bg;
+  miniRide.innerHTML = `<div class="flip"><svg viewBox="0 0 96 56">${RIDES[ride].svg}</svg></div>`;
+}
+chips('bgRow', THEMES, () => bg, k => { bg = k; preview(); }, true);
+chips('rideRow', RIDE_NAMES, () => ride, k => { ride = k; preview(); }, false);
+preview();
 
 /* ====== 礼物列表 ====== */
 const NUM = '一二三四五六七八';
@@ -291,10 +341,10 @@ document.getElementById('add').onclick = () => { addGift(); box.lastElementChild
 addGift(); addGift(); addGift();
 
 /* 照片压缩：长边最多 1600px，转成 JPEG，手机原图也能很快上传 */
-async function shrink(file){
+async function shrink(file, max = 1600){
   try {
     const bmp = await createImageBitmap(file, {imageOrientation:'from-image'});
-    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
@@ -309,13 +359,30 @@ function makeSlug(){
   const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   return Array.from(crypto.getRandomValues(new Uint8Array(10)), n => a[n % a.length]).join('');
 }
-saveBtn.onclick = async () => {
+let savedUrl = null;   // 已保存且之后没改过，就不重复保存
+document.querySelector('.wrap').addEventListener('input', () => savedUrl = null);
+document.querySelector('.wrap').addEventListener('click', e => { if (e.target.closest('button,label')) savedUrl = null; });
+function checkEmpty(){
   errEl.textContent = '';
   const empty = gifts.findIndex(g => !g.text.trim() && !g.file);
-  if (empty >= 0) {
-    errEl.textContent = `第${NUM[empty]}份礼物还是空的：写一句话或放一张照片吧`;
-    return;
-  }
+  if (empty >= 0) { errEl.textContent = `第${NUM[empty]}份礼物还是空的：写一句话或放一张照片吧`; return false; }
+  return true;
+}
+/* 先自己看看：不保存，把内容临时放在本机，用收礼页打开预览 */
+const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+document.getElementById('preview').onclick = async () => {
+  if (!checkEmpty()) return;
+  const v = id => document.getElementById(id).value.trim();
+  const card = { title: v('title') || null, recipient_name: v('to') || null, maker_name: v('from') || null,
+                 background: bg, ride, final_message: v('last') || null, gifts: [] };
+  for (const g of gifts) card.gifts.push({ text: g.text.trim(), photo: g.file ? await blobToDataURL(await shrink(g.file, 900)) : '' });
+  try { localStorage.setItem('lss_preview', JSON.stringify(card)); }
+  catch (e) { errEl.textContent = '照片太多太大，预览放不下，可以直接确认做好后再看'; return; }
+  window.open('/?preview=1', '_blank');
+};
+saveBtn.onclick = async () => {
+  if (!checkEmpty()) return;
+  if (savedUrl) { document.getElementById('overlay').classList.add('show'); return; }
   saveBtn.disabled = true;
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const slug = makeSlug();
@@ -341,23 +408,37 @@ saveBtn.onclick = async () => {
       background: bg, ride, gifts: out, final_message: v('last') || null
     });
     if (error) throw error;
-    const url = `${location.origin}/?c=${slug}`;
+    const url = `${location.origin}/e/${bg}.html?c=${slug}`;      // 分享用：聊天软件里显示信封预览图
+    const who = v('from'), to = v('to');
+    shareText = `${to ? to + '，' : ''}${who ? who + ' ' : '有人'}亲手为你准备了一份小惊喜，点开一站一站拆吧：`;
     document.getElementById('link').textContent = url;
-    document.getElementById('open').onclick = () => window.open(url, '_blank');
+    document.getElementById('env').src = `/og/envelope-${bg}.png`;
+    savedUrl = url;
     document.getElementById('overlay').classList.add('show');
   } catch (e) {
     console.error(e);
     errEl.textContent = '保存没成功，请检查网络后再试一次';
   } finally {
-    saveBtn.disabled = false; saveBtn.textContent = '完成，生成专属链接';
+    saveBtn.disabled = false; saveBtn.textContent = '确认做好，去分享';
   }
 };
-document.getElementById('copy').onclick = async () => {
-  const url = document.getElementById('link').textContent, b = document.getElementById('copy');
-  try { await navigator.clipboard.writeText(url); b.textContent = '已复制 ✓'; }
-  catch (e) { b.textContent = '请长按上面的链接复制'; }
-  setTimeout(() => b.textContent = '复制链接', 2200);
+/* ====== 分享 ====== */
+let shareText = '';
+const linkUrl = () => document.getElementById('link').textContent;
+const tipEl = document.getElementById('tip');
+function tip(t){ tipEl.textContent = t; clearTimeout(tip.t); tip.t = setTimeout(() => tipEl.textContent = '', 4000); }
+async function copyLink(){
+  try { await navigator.clipboard.writeText(linkUrl()); return true; } catch (e) { return false; }
+}
+document.getElementById('share').onclick = async () => {
+  if (navigator.share) {          // 手机上：弹出系统分享（微信、短信、邮件…），对方看到的是信封预览图
+    try { await navigator.share({ title:'你收到一份小惊喜', text: shareText, url: linkUrl() }); } catch (e) {}
+    return;
+  }
+  tip(await copyLink() ? '链接已复制，粘贴发给 TA 就好（对方会看到一个信封）' : '这个浏览器不能直接分享，请长按复制下面的链接');
+  if (!navigator.clipboard) document.getElementById('link').hidden = false;
 };
+document.getElementById('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') e.currentTarget.classList.remove('show'); });
 document.getElementById('again').onclick = () => location.reload();
 </script>
 </body>
