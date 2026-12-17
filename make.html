@@ -377,7 +377,7 @@ document.getElementById('preview').onclick = async () => {
                  background: bg, ride, final_message: v('last') || null, gifts: [] };
   for (const g of gifts) card.gifts.push({ text: g.text.trim(), photo: g.file ? await blobToDataURL(await shrink(g.file, 900)) : '' });
   try { localStorage.setItem('lss_preview', JSON.stringify(card)); }
-  catch (e) { errEl.textContent = '照片太多太大，预览放不下，可以直接确认做好后再看'; return; }
+  catch (e) { errEl.textContent = '照片太多太大，预览放不下，可以直接点“确认完成”后再看'; return; }
   window.open('/?preview=1', '_blank');
 };
 saveBtn.onclick = async () => {
