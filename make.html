@@ -22,7 +22,7 @@
        background-image:radial-gradient(ellipse at 50% -10%,rgba(255,236,200,.75),rgba(255,236,200,0) 55%),
                         radial-gradient(ellipse at 100% 60%,rgba(214,222,206,.5),rgba(214,222,206,0) 45%),
                         radial-gradient(ellipse at 0% 85%,rgba(233,212,196,.45),rgba(233,212,196,0) 45%)}
-  .wrap{max-width:520px;margin:0 auto;padding:0 18px 130px;position:relative}
+  .wrap{max-width:520px;margin:0 auto;padding:0 18px 40px;position:relative}
   /* 节日花环 */
   .garland{display:block;width:calc(100% + 36px);margin:0 -18px;height:auto;overflow:visible}
   .garland .bulb{animation:twinkle 2.6s ease-in-out infinite}
@@ -86,9 +86,7 @@
        font-family:var(--serif);font-size:14px;letter-spacing:2px;color:#6b6358;cursor:pointer}
   .add:disabled{opacity:.4;cursor:default}
 
-  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));
-       background:rgba(244,239,230,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-       border-top:1px solid rgba(120,110,90,.15);z-index:20}
+  .bar{position:relative;z-index:1;padding:6px 0 4px}
   .btn{display:block;width:100%;max-width:484px;margin:0 auto;border:1px solid var(--pine);background:var(--pine);color:var(--paper);
        font-family:var(--serif);font-size:15px;letter-spacing:3px;padding:13px;border-radius:30px;cursor:pointer}
   .btn:disabled{opacity:.55;cursor:default}
@@ -210,16 +208,18 @@
     <textarea id="last" maxlength="200" placeholder="谢谢你出现在我的这一年里">谢谢你出现在我的这一年里</textarea>
   </section>
 
+  <div class="bar">
+    <p class="err" id="err"></p>
+    <div class="bar-btns">
+      <button class="btn ghost" id="preview" type="button">成品预览</button>
+      <button class="btn" id="save" type="button">确认完成，生成专属链接</button>
+    </div>
+  </div>
+
   <footer>made with love · Little Surprise Studio</footer>
 </div>
 
-<div class="bar">
-  <p class="err" id="err"></p>
-  <div class="bar-btns">
-    <button class="btn ghost" id="preview" type="button">成品预览</button>
-    <button class="btn" id="save" type="button">确认完成，生成专属链接</button>
-  </div>
-</div>
+
 
 <div class="pv-layer" id="pvLayer" aria-hidden="true">
   <div class="pv-top"><button type="button" id="pvBack">‹ 返回修改</button><span>成品预览 · 收礼人看到的就是这样</span></div>
@@ -441,7 +441,7 @@ saveBtn.onclick = async () => {
     if (error) throw error;
     const url = `${location.origin}/e/${bg}.html?c=${slug}`;      // 分享用：聊天软件里显示信封预览图
     const who = v('from'), to = v('to');
-    shareText = `${to ? to + '，' : ''}${who ? who + ' ' : '有人'}亲手为你准备了一份小惊喜，点开一站一站拆吧：`;
+    shareText = `${to ? to + '，' : ''}${who || '有人'}为你制作了一份专属于你的礼物，快来拆礼物吧！`;
     document.getElementById('link').textContent = url;
     document.getElementById('env').src = `/og/envelope-${bg}.png`;
     savedUrl = url;
@@ -470,7 +470,7 @@ async function copyLink(){
 }
 document.getElementById('share').onclick = async () => {
   if (navigator.share) {          // 手机上：弹出系统分享（微信、短信、邮件…），对方看到的是信封预览图
-    try { await navigator.share({ title:'你收到一份小惊喜', text: shareText, url: linkUrl() }); } catch (e) {}
+    try { await navigator.share({ title:'一份专属于你的礼物', text: shareText, url: linkUrl() }); } catch (e) {}
     return;
   }
   tip(await copyLink() ? '链接已复制，粘贴发给 TA 就好（对方会看到一个信封）' : '这个浏览器不能直接分享，请长按复制下面的链接');
