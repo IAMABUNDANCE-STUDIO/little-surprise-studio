@@ -137,11 +137,20 @@
   .pv{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:45;background:rgba(47,74,58,.9);color:#faf7f1;font-size:12px;
       letter-spacing:1px;padding:7px 14px;border-radius:20px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
   footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:20px 0 50px;letter-spacing:1px}
+  .wxguide{position:fixed;inset:0;z-index:80;background:rgba(30,36,32,.93);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:#faf7f1;text-align:center;padding:120px 30px 0}
+  .wxguide[hidden]{display:none}
+  .wxarrow{position:absolute;top:8px;right:22px;width:70px;height:96px}
+  .wxguide p{font-family:var(--serif);font-size:18px;line-height:2.1;letter-spacing:2px;margin:0 0 26px}
+  .wxguide b{font-family:var(--latin);font-size:24px;letter-spacing:1px}
+  .wxguide .btn{background:#faf7f1;color:#2f3a32;border-color:#faf7f1;padding:10px 34px}
+  .wxguide small{font-size:13px;opacity:.8;letter-spacing:1px}
 </style>
 <link rel="stylesheet" href="themes.css">
 </head>
 <body data-bg="holiday">
 
+<!-- 微信转发时可能拿页面里第一张图当缩略图 -->
+<img id="wxThumb" src="/og/envelope-holiday.png" alt="" style="position:absolute;left:-9999px;top:0;width:400px;height:210px">
 <script src="art.js"></script>
 
 <div class="maker">
@@ -184,6 +193,12 @@
     <button class="btn ghost" id="replay">再走一遍</button>
     <a class="btn" id="giftBack" href="make.html">亲手制作一份回礼</a>
   </div>
+</div>
+
+<div class="wxguide" id="wxguide" hidden>
+  <svg class="wxarrow" viewBox="0 0 80 110" fill="none" stroke="#faf7f1" stroke-width="2.4" stroke-linecap="round"><path d="M10 104 C 20 60, 40 30, 70 10"/><path d="M52 10 L70 10 L66 28"/></svg>
+  <p>礼物已经做好啦<br>点右上角 <b>···</b><br>选择「发送给朋友」<br><small>TA 收到的就是这份礼物</small></p>
+  <button class="btn" id="wxok">知道了</button>
 </div>
 
 <canvas id="fx"></canvas>
@@ -248,6 +263,13 @@ const esc = t => String(t || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&l
   }
 })();
 
+function wxShareGuide(){        // 制作者在微信里点了“分享给 TA”过来：提示用右上角菜单转发
+  let want = null; try { want = sessionStorage.getItem('lss_wxshare'); sessionStorage.removeItem('lss_wxshare'); } catch (e) {}
+  if (!want || want !== CARD_SLUG) return;
+  const g = document.getElementById('wxguide'); g.hidden = false;
+  document.getElementById('wxok').onclick = () => g.hidden = true;
+}
+
 function boot(card){
 let gifts;
 if (card) {
@@ -263,7 +285,9 @@ const FROM = card && card.maker_name ? 'from ' + card.maker_name : "from 爱你�
 if (card) {
   const title = card.title || '一路有惊喜';
   document.getElementById('title').textContent = title;
-  document.title = title + ' · Little Surprise Studio';
+  document.title = (card.maker_name ? card.maker_name : '有人') + '为你制作了一份专属于你的礼物';   // 微信“发送给朋友”时用作卡片标题
+  if (card.background) document.getElementById('wxThumb').src = '/og/envelope-' + encodeURIComponent(card.background) + '.png';
+  wxShareGuide();
   if (card.recipient_name) document.getElementById('sub').innerHTML = `给 ${esc(card.recipient_name)} 的礼物<br>跟着指引探索旅途，每一站都有一份心意`;
   if (card.final_message) document.getElementById('lastWords').textContent = card.final_message;
   if (card.maker_name) document.getElementById('giftBack').href = 'make.html?to=' + encodeURIComponent(card.maker_name);

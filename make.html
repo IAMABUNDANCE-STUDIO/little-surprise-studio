@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>亲手制作一份小惊喜 · Little Surprise Studio</title>
+<title>邀请你，亲手制作一份心意卡片 · Little Surprise Studio</title>
 <meta name="theme-color" content="#f4efe6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Little Surprise Studio">
 <meta property="og:title" content="邀请你，亲手制作一份心意卡片">
-<meta property="og:description" content="把照片和想说的话，装进一条礼物小路，送给想念的人。">
+<meta property="og:description" content="把照片和想说的话，做成礼物送给 TA。">
 <meta property="og:image" content="https://little-surprise-studio.vercel.app/og/invite.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="description" content="把照片和想说的话，装进一条礼物小路，送给想念的人。">
+<meta name="description" content="把照片和想说的话，做成礼物送给 TA。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://little-surprise-studio.vercel.app/og/invite.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -486,12 +486,18 @@ async function copyLink(){
   try { await navigator.clipboard.writeText(linkUrl()); return true; } catch (e) { return false; }
 }
 document.getElementById('share').onclick = async () => {
+  if (/MicroMessenger/i.test(navigator.userAgent)) {
+    // 在微信里打开的网页：系统分享发不回微信自己（点了微信图标没反应）。
+    // 所以直接打开这份礼物，再提示用右上角“···”→“发送给朋友”，对方收到的是一张卡片
+    const slug = new URL(linkUrl()).searchParams.get('c');
+    try { sessionStorage.setItem('lss_wxshare', slug); } catch (e) {}
+    location.href = '/card.html?c=' + encodeURIComponent(slug);
+    return;
+  }
   if (navigator.share) {          // 手机上：弹出系统分享（微信、短信、邮件…），对方看到的是信封预览图
-    // 先把链接复制好：万一某个 App 接不住分享，打开它直接粘贴就行
-    const copied = copyNow();
-    // 只分享链接本身：微信不接受“文字+链接”一起分享（点了没反应），标题和信封图由链接自己带出来
+    copyNow();                    // 顺手复制好链接，备用
+    // 只分享链接本身：有的 App 不接受“文字+链接”一起分享，标题和信封图由链接自己带出来
     try { await navigator.share({ url: linkUrl() }); } catch (e) {}
-    if (copied) tip('链接也已复制好：如果微信没弹出来，打开微信粘贴发给 TA 就好');
     return;
   }
   tip(await copyLink() ? '链接已复制，粘贴发给 TA 就好（对方会看到一个信封）' : '这个浏览器不能直接分享，请长按复制下面的链接');
