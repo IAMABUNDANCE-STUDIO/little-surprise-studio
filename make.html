@@ -302,6 +302,7 @@
     <div class="tip" id="tip"></div>
     <div class="link" id="link" hidden></div>
     <button class="btn ghost" id="again" type="button" style="border:0;font-size:13px">再做一份</button>
+    <button class="btn ghost" id="invite" type="button" style="border:0;font-size:13px;margin-top:0">邀请朋友也来做一份</button>
   </div>
 </div>
 
@@ -521,7 +522,12 @@ document.getElementById('pvBack').onclick = closePreview;
 document.getElementById('pvSave').onclick = () => { closePreview(); saveBtn.click(); };
 
 /* 收礼人点“亲手制作一份回礼”过来时，收礼人自动填好 */
-(function(){ const to = new URLSearchParams(location.search).get('to'); if (to) document.getElementById('to').value = to.slice(0, 40); })();
+(function(){
+  const to = new URLSearchParams(location.search).get('to'); if (to) document.getElementById('to').value = to.slice(0, 40);
+  // 名字填好后把网址清干净：从浏览器直接分享这个页面时，别人拿到的是空白的制作页
+  // （微信里要留着，等用户点“在浏览器中打开”时把名字带过去）
+  if (location.search && !/MicroMessenger/i.test(navigator.userAgent)) history.replaceState(null, '', location.pathname);
+})();
 
 /* ====== 分享 ====== */
 const linkUrl = () => document.getElementById('link').textContent;
@@ -557,6 +563,12 @@ document.getElementById('share').onclick = async () => {
 };
 document.getElementById('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') e.currentTarget.classList.remove('show'); });
 document.getElementById('again').onclick = () => location.reload();
+/* 邀请朋友：分享干净的首页链接（聊天里显示“邀请你，亲手做一份心意卡片”的邀请卡） */
+document.getElementById('invite').onclick = async () => {
+  const url = location.origin + '/';
+  if (navigator.share) { try { await navigator.share({ url }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(url); tip('邀请链接已复制，粘贴发给朋友就好'); } catch (e) { tip('请复制这个网址发给朋友：' + url); }
+};
 </script>
 </body>
 </html>
