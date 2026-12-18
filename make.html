@@ -157,30 +157,55 @@
   .tip{font-size:12.5px;line-height:1.7;color:var(--accent);min-height:18px;margin-top:8px}
   footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:10px 0;letter-spacing:1px}
   /* 在微信里打开制作页：请到浏览器里做（做好后才能顺利分享回微信） */
-  .wxopen{position:fixed;inset:0;z-index:200;background:#262d28;color:#faf7f1;text-align:center;padding:130px 30px 0;
-          font-family:var(--serif)}
+  .wxopen{position:fixed;inset:0;z-index:200;overflow:hidden;text-align:center;font-family:var(--serif);color:var(--ink);
+          background:radial-gradient(ellipse at 50% 42%,#fffaf0 0%,rgba(255,250,240,0) 60%),var(--bg)}
   .wxopen[hidden]{display:none}
-  .wxopen svg{position:absolute;top:8px;right:22px;width:70px;height:96px}
-  .wxopen .wxh{font-weight:600;font-size:20px;letter-spacing:3px;line-height:1.8;margin:0 0 18px}
-  .wxopen p{font-size:15.5px;line-height:2.1;letter-spacing:1.5px;margin:0 0 22px}
-  .wxopen b{font-family:var(--latin);font-size:22px}
-  .wxopen small{display:block;font-size:12.5px;opacity:.75;line-height:1.9;letter-spacing:1px}
-  .wxopen .copy{margin:26px auto 0;background:transparent;border:1px solid rgba(250,247,241,.6);color:#faf7f1;border-radius:30px;
-                padding:9px 26px;font:inherit;font-size:13.5px;letter-spacing:2px}
+  .wxopen .wxg{position:absolute;top:0;left:-4%;width:108%;height:auto;overflow:visible}
+  .wxopen .arrow{position:absolute;top:6px;right:18px;width:74px;height:100px;z-index:3}
+  .wxopen .arrow path{stroke:var(--accent)}
+  .wxopen .tapme{position:absolute;top:104px;right:22px;z-index:3;font-size:12.5px;color:var(--accent);letter-spacing:1px;transform:rotate(-6deg)}
+  .wxopen .inner{position:relative;z-index:2;padding:150px 28px 0}
+  .wxopen .eb{font-family:var(--latin);font-style:italic;font-size:14px;letter-spacing:3px;color:var(--soft);margin-bottom:10px}
+  .wxopen .wxh{font-weight:600;font-size:23px;letter-spacing:3px;line-height:1.7;margin:0 0 6px;color:var(--leaf2)}
+  .wxopen .sled{width:170px;height:100px;margin:10px auto 6px;animation:wxbob 1.6s ease-in-out infinite}
+  .wxopen .sled svg{width:100%;height:100%;display:block;transform:scaleX(-1)}
+  @keyframes wxbob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+  .wxopen .steps{display:inline-block;text-align:left;background:rgba(255,252,246,.85);border:1px solid rgba(181,87,75,.18);border-radius:16px;
+                 padding:14px 22px;box-shadow:0 14px 30px -18px rgba(90,60,40,.45);font-size:15px;line-height:2.1;letter-spacing:1px}
+  .wxopen .steps i{font-style:normal;display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;
+                   background:var(--accent);color:#fff;font-family:var(--latin);font-size:13px;margin-right:8px;vertical-align:1px}
+  .wxopen .steps b{font-family:var(--latin);font-size:20px;color:var(--accent)}
+  .wxopen small{display:block;margin-top:18px;font-size:12.5px;color:var(--soft);line-height:1.9;letter-spacing:1px}
+  .wxopen .copy{margin:18px auto 0;background:var(--leaf2);border:0;color:#faf7f1;border-radius:30px;
+                padding:11px 30px;font:inherit;font-size:14px;letter-spacing:2px;box-shadow:0 10px 20px -12px rgba(40,55,45,.7)}
 </style>
 <link rel="stylesheet" href="themes.css">
 </head>
 <body>
-<div class="wxopen" id="wxopen" hidden>
-  <svg viewBox="0 0 80 110" fill="none" stroke="#faf7f1" stroke-width="2.4" stroke-linecap="round"><path d="M10 104 C 20 60, 40 30, 70 10"/><path d="M52 10 L70 10 L66 28"/></svg>
-  <div class="wxh">请用浏览器打开<br>完成制作</div>
-  <p>点右上角 <b>···</b><br>选择「在默认浏览器中打开」</p>
-  <small>在浏览器里做好的礼物<br>才能顺利分享到微信、短信和邮件</small>
-  <button class="copy" id="wxcopy">复制这个网址</button>
+<div class="wxopen" id="wxopen" data-bg="holiday" hidden>
+  <svg class="wxg" id="wxGarland" aria-hidden="true"></svg>
+  <div class="amb-layer" id="wxAmb"></div>
+  <svg class="arrow" viewBox="0 0 80 110" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 104 C 20 60, 40 30, 70 10"/><path d="M52 10 L70 10 L66 28"/></svg>
+  <div class="tapme">点这里</div>
+  <div class="inner">
+    <div class="eb">Almost there</div>
+    <div class="wxh">就差一步<br>开始制作你的小惊喜！</div>
+    <div class="sled" id="wxSled"></div>
+    <div class="steps"><div><i>1</i>点右上角 <b>···</b></div><div><i>2</i>选择「在默认浏览器中打开」</div></div>
+    <small>在浏览器里做好的礼物<br>才能顺利分享到微信、短信和邮件</small>
+    <button class="copy" id="wxcopy">复制这个网址</button>
+  </div>
 </div>
 <script>
   if (/MicroMessenger/i.test(navigator.userAgent)) {
     document.getElementById('wxopen').hidden = false;
+    window.addEventListener('DOMContentLoaded', function(){
+      try {
+        drawGarland(document.getElementById('wxGarland'), 'holiday');
+        drawAmbient(document.getElementById('wxAmb'), 'holiday');
+        document.getElementById('wxSled').innerHTML = '<svg viewBox="0 0 96 56">' + RIDES.sleigh.svg + '</svg>';
+      } catch (e) {}
+    });
     document.getElementById('wxcopy').onclick = function(){
       var t = document.createElement('textarea'); t.value = location.href; t.readOnly = true;
       t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(t);
@@ -481,7 +506,7 @@ saveBtn.onclick = async () => {
       background: bg, ride, gifts: out, final_message: v('last') || null
     });
     if (error) throw error;
-    const url = `${location.origin}/e/${bg}.html?c=${slug}`;      // 分享用：聊天软件里显示信封预览图
+    const url = `${location.origin}/g/${slug}`;      // 分享用：聊天软件里显示信封预览图，标题带送礼人名字（api/g.js）
     document.getElementById('link').textContent = url;
     document.getElementById('env').src = `/og/envelope-${bg}.png`;
     savedUrl = url;
@@ -518,7 +543,7 @@ document.getElementById('share').onclick = async () => {
   if (/MicroMessenger/i.test(navigator.userAgent)) {
     // 在微信里打开的网页：系统分享发不回微信自己（点了微信图标没反应）。
     // 所以直接打开这份礼物，再提示用右上角“···”→“发送给朋友”，对方收到的是一张卡片
-    const slug = new URL(linkUrl()).searchParams.get('c');
+    const slug = new URL(linkUrl()).pathname.split('/').pop();
     try { sessionStorage.setItem('lss_wxshare', slug); } catch (e) {}
     location.href = '/card.html?c=' + encodeURIComponent(slug);
     return;
