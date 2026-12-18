@@ -104,7 +104,7 @@
   .pv-top{display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px);padding-top:calc(10px + env(safe-area-inset-top));
           background:rgba(250,247,241,.95);border-bottom:1px solid rgba(120,110,90,.15);font-size:12.5px;color:var(--soft)}
   .pv-top button{border:0;background:none;font:inherit;font-size:14px;color:var(--pine);cursor:pointer;padding:4px 6px 4px 0;letter-spacing:1px}
-  .pv-layer iframe{flex:1;width:100%;border:0;background:#f3ece0}
+  .pv-layer iframe{flex:1;width:1px;min-width:100%;border:0;background:#f3ece0}
   .pv-bottom{padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(244,239,230,.95);border-top:1px solid rgba(120,110,90,.15)}
   .err{color:#b0604a;font-size:13px;text-align:center;margin:0 0 8px;min-height:0}
 
@@ -443,8 +443,6 @@ saveBtn.onclick = async () => {
     });
     if (error) throw error;
     const url = `${location.origin}/e/${bg}.html?c=${slug}`;      // 分享用：聊天软件里显示信封预览图
-    const who = v('from'), to = v('to');
-    shareText = `${to ? to + '，' : ''}${who || '有人'}为你制作了一份专属于你的礼物，快来拆礼物吧！`;
     document.getElementById('link').textContent = url;
     document.getElementById('env').src = `/og/envelope-${bg}.png`;
     savedUrl = url;
@@ -464,16 +462,26 @@ document.getElementById('pvSave').onclick = () => { closePreview(); saveBtn.clic
 (function(){ const to = new URLSearchParams(location.search).get('to'); if (to) document.getElementById('to').value = to.slice(0, 40); })();
 
 /* ====== 分享 ====== */
-let shareText = '';
 const linkUrl = () => document.getElementById('link').textContent;
 const tipEl = document.getElementById('tip');
 function tip(t){ tipEl.textContent = t; clearTimeout(tip.t); tip.t = setTimeout(() => tipEl.textContent = '', 4000); }
+function copyNow(){              // 同步复制（不打断系统分享需要的“刚点过按钮”状态）
+  const t = document.createElement('textarea'); t.value = linkUrl(); t.readOnly = true;
+  t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, 99999);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  t.remove(); return ok;
+}
 async function copyLink(){
   try { await navigator.clipboard.writeText(linkUrl()); return true; } catch (e) { return false; }
 }
 document.getElementById('share').onclick = async () => {
   if (navigator.share) {          // 手机上：弹出系统分享（微信、短信、邮件…），对方看到的是信封预览图
-    try { await navigator.share({ title:'一份专属于你的礼物', text: shareText, url: linkUrl() }); } catch (e) {}
+    // 先把链接复制好：万一某个 App 接不住分享，打开它直接粘贴就行
+    const copied = copyNow();
+    // 只分享链接本身：微信不接受“文字+链接”一起分享（点了没反应），标题和信封图由链接自己带出来
+    try { await navigator.share({ url: linkUrl() }); } catch (e) {}
+    if (copied) tip('链接也已复制好：如果微信没弹出来，打开微信粘贴发给 TA 就好');
     return;
   }
   tip(await copyLink() ? '链接已复制，粘贴发给 TA 就好（对方会看到一个信封）' : '这个浏览器不能直接分享，请长按复制下面的链接');

@@ -73,3 +73,7 @@
 @keyframes amb-side{from{transform:translateX(-120%)}to{transform:translateX(130vw)}}
 .amb-twinkle{animation:amb-tw ease-in-out infinite}
 @keyframes amb-tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.9;transform:scale(1)}}
+
+/* 手机上不许左右晃：把超出屏幕的挂饰、小山等裁掉 */
+html{overflow-x:hidden}
+@supports (overflow:clip){ html,body{overflow-x:clip} }
