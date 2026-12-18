@@ -156,10 +156,39 @@
   .share-row svg{width:22px;height:22px}
   .tip{font-size:12.5px;line-height:1.7;color:var(--accent);min-height:18px;margin-top:8px}
   footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:10px 0;letter-spacing:1px}
+  /* 在微信里打开制作页：请到浏览器里做（做好后才能顺利分享回微信） */
+  .wxopen{position:fixed;inset:0;z-index:200;background:#262d28;color:#faf7f1;text-align:center;padding:130px 30px 0;
+          font-family:var(--serif)}
+  .wxopen[hidden]{display:none}
+  .wxopen svg{position:absolute;top:8px;right:22px;width:70px;height:96px}
+  .wxopen .wxh{font-weight:600;font-size:20px;letter-spacing:3px;line-height:1.8;margin:0 0 18px}
+  .wxopen p{font-size:15.5px;line-height:2.1;letter-spacing:1.5px;margin:0 0 22px}
+  .wxopen b{font-family:var(--latin);font-size:22px}
+  .wxopen small{display:block;font-size:12.5px;opacity:.75;line-height:1.9;letter-spacing:1px}
+  .wxopen .copy{margin:26px auto 0;background:transparent;border:1px solid rgba(250,247,241,.6);color:#faf7f1;border-radius:30px;
+                padding:9px 26px;font:inherit;font-size:13.5px;letter-spacing:2px}
 </style>
 <link rel="stylesheet" href="themes.css">
 </head>
 <body>
+<div class="wxopen" id="wxopen" hidden>
+  <svg viewBox="0 0 80 110" fill="none" stroke="#faf7f1" stroke-width="2.4" stroke-linecap="round"><path d="M10 104 C 20 60, 40 30, 70 10"/><path d="M52 10 L70 10 L66 28"/></svg>
+  <div class="wxh">请用浏览器打开<br>完成制作</div>
+  <p>点右上角 <b>···</b><br>选择「在默认浏览器中打开」</p>
+  <small>在浏览器里做好的礼物<br>才能顺利分享到微信、短信和邮件</small>
+  <button class="copy" id="wxcopy">复制这个网址</button>
+</div>
+<script>
+  if (/MicroMessenger/i.test(navigator.userAgent)) {
+    document.getElementById('wxopen').hidden = false;
+    document.getElementById('wxcopy').onclick = function(){
+      var t = document.createElement('textarea'); t.value = location.href; t.readOnly = true;
+      t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(t);
+      t.select(); t.setSelectionRange(0, 99999); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove();
+      this.textContent = ok ? '已复制，粘贴到浏览器打开' : '请长按地址栏复制';
+    };
+  }
+</script>
 <div class="wrap">
   <svg class="garland" id="garland" viewBox="0 0 400 120" aria-hidden="true"></svg>
   <header>
