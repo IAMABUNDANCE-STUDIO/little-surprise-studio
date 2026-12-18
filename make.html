@@ -543,7 +543,7 @@ document.getElementById('share').onclick = async () => {
     // 所以直接打开这份礼物，再提示用右上角“···”→“发送给朋友”，对方收到的是一张卡片
     const slug = new URL(linkUrl()).pathname.split('/').pop();
     try { sessionStorage.setItem('lss_wxshare', slug); } catch (e) {}
-    location.href = '/card.html?c=' + encodeURIComponent(slug);
+    location.href = '/g/' + encodeURIComponent(slug);
     return;
   }
   if (navigator.share) {          // 手机上：弹出系统分享（微信、短信、邮件…），对方看到的是信封预览图

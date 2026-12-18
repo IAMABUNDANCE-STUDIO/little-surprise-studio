@@ -3,14 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Surprise Studio · 一路有惊喜</title>
+<title>一份专属于你的礼物 · Little Surprise Studio</title>
 <meta name="theme-color" content="#f4efe6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Little Surprise Studio">
-<meta property="og:title" content="有人为你制作了一份专属于你的礼物">
+<meta property="og:title" content="一份专属于你的礼物">
 <meta property="og:description" content="快来拆礼物吧！">
 <meta property="og:image" content="https://little-surprise-studio.vercel.app/og/envelope-holiday.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://little-surprise-studio.vercel.app/og/envelope-holiday.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
@@ -231,7 +234,7 @@ const allGifts = [
 /* ====== 真实卡片：网址带 ?c=专属码 时，从数据库读取 ====== */
 const SUPABASE_URL = 'https://tqxddcpcpfvuufvcmyfq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable__nmS1lzYnkT_z6OpGGyG3Q_IZYtAC78';
-const CARD_SLUG = new URLSearchParams(location.search).get('c');
+const CARD_SLUG = new URLSearchParams(location.search).get('c') || (location.pathname.match(/^\/g\/([A-Za-z0-9_-]+)/) || [])[1] || null;   // /g/专属码 也能直接打开
 const esc = t => String(t || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
 (async function(){

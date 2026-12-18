@@ -29,6 +29,33 @@ module.exports = async (req, res) => {
   const desc = (to ? '给 ' + to + ' 的礼物，' : '') + '快来拆礼物吧！';
   const img = `${SITE}/og/envelope-${bg}.png`;
   const dest = slug ? '/card.html?c=' + encodeURIComponent(slug) : '/';
+
+  // 直接在 /g/专属码 这个网址上显示礼物页（不跳转），这样不管微信、iMessage 怎么抓取或转发，标题都带送礼人名字
+  let page = null;
+  if (card) {
+    try {
+      const host = (req.headers && req.headers.host) || 'little-surprise-studio.vercel.app';
+      const r = await fetch('https://' + host + '/card.html');
+      if (r.ok) page = await r.text();
+    } catch (e) {}
+  }
+  if (page && page.includes('<meta property="og:title"')) {
+    const T = esc(title), D = esc(desc);
+    page = page
+      .replace('<head>', '<head>\n<base href="/">')
+      .replace(/<title>[^<]*<\/title>/, `<title>${T}</title>`)
+      .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${T}">`)
+      .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${D}">\n<meta name="description" content="${D}">\n<meta property="og:url" content="${SITE}/g/${esc(slug)}">`)
+      .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${img}">`)
+      .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${img}">`)
+      .replace('src="/og/envelope-holiday.png"', `src="/og/envelope-${bg}.png"`);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=600');
+    res.statusCode = 200;
+    return res.end(page);
+  }
+
+  // 万一取不到礼物页：退回到“信封预览 + 跳转”的做法
   const html = `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
