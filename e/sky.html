@@ -18,7 +18,7 @@
 <script>
   // 分享卡片用的入口：先给聊天软件看信封预览图，再把收礼人带到真正的礼物页
   var c = new URLSearchParams(location.search).get('c') || '';
-  location.replace('/' + (c ? '?c=' + encodeURIComponent(c) : ''));
+  location.replace(c ? '/card.html?c=' + encodeURIComponent(c) : '/');
 </script>
 </head>
 <body></body>

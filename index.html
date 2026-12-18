@@ -3,17 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Surprise Studio · 一路有惊喜</title>
-<meta name="theme-color" content="#f4efe6">
+<script>
+  // 已经发出去的礼物链接（/?c=…、预览、示例参数）继续打开礼物页
+  (function(){
+    var q = new URLSearchParams(location.search);
+    if (['c','preview','bg','ride','n','maker'].some(function(k){ return q.has(k); }))
+      location.replace('/card.html' + location.search + location.hash);
+  })();
+</script>
+<title>Little Surprise Studio · 亲手制作一份小惊喜</title>
+<meta name="description" content="把照片和想说的话，装进一条礼物小路。对方点开链接，一站一站拆开你的心意。">
+<meta name="theme-color" content="#f3ede2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Little Surprise Studio">
-<meta property="og:title" content="有人为你制作了一份专属于你的礼物">
-<meta property="og:description" content="快来拆礼物吧！">
+<meta property="og:title" content="亲手制作一份小惊喜 · Little Surprise Studio">
+<meta property="og:description" content="把照片和想说的话，装进一条礼物小路，发给想念的人。">
 <meta property="og:image" content="https://little-surprise-studio.vercel.app/og/envelope-holiday.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="themes.css">
 <style>
   :root{
     --serif:"Noto Serif SC","Songti SC","STSong","Source Han Serif SC",serif;
@@ -22,543 +32,113 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;overflow-x:hidden}
-  body{
-    min-height:100vh; overflow-x:hidden; font-family:var(--sans);
-    color:var(--ink); background:var(--bg); transition:background .8s, color .6s;
-  }
-  /* ===== 制作者预览条 ===== */
-  .maker{position:sticky;top:0;z-index:30;background:rgba(250,247,241,.88);backdrop-filter:blur(10px);
-         -webkit-backdrop-filter:blur(10px);padding:10px 14px 10px;border-bottom:1px solid rgba(120,110,90,.15);color:#4a4640}
-  .maker .t{font-family:var(--latin);font-style:italic;font-size:13px;color:#9a9082;margin-bottom:7px;letter-spacing:.5px}
-  .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:6px}
-  .row::-webkit-scrollbar{display:none}
-  .chip{flex:none;border:1px solid #ddd4c6;background:transparent;border-radius:20px;padding:5px 13px;font:inherit;
-        font-size:12.5px;color:#6b6358;cursor:pointer;letter-spacing:.5px;transition:all .2s}
-  .chip.on{border-color:#4a4640;background:#4a4640;color:#faf7f1}
-
-  /* ===== 标题 ===== */
-  header{text-align:center;padding:6px 24px 0;position:relative;z-index:2}
+  html{background:#e4e6da}
+  body{min-height:100vh;font-family:var(--sans);color:var(--ink);background:var(--bg)}
   .amb-fixed{position:fixed;z-index:0}
-  .top-garland{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;position:relative;z-index:2;overflow:visible}
-  .eyebrow{font-family:var(--latin);font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--soft);margin-bottom:14px}
-  h1{font-family:var(--serif);font-weight:600;font-size:28px;margin:0 0 12px;letter-spacing:4px;color:var(--ink)}
-  .sub{font-family:var(--serif);font-size:14px;color:var(--soft);margin:0;letter-spacing:1px;line-height:1.9}
-  .rule{width:28px;height:1px;background:var(--soft);opacity:.5;margin:18px auto 0}
+  main{position:relative;z-index:2;max-width:460px;margin:0 auto;padding:0 0 40px}
+  .top-garland{display:block;width:100%;height:auto;overflow:visible}
 
-  /* ===== 小路 ===== */
-  .world{position:relative;max-width:460px;margin:0 auto;overflow:hidden}
-  .world > svg.map{display:block;width:100%;height:auto;position:relative}
-  .hills{position:absolute;left:-30%;width:160%;top:0;height:200px;z-index:0;pointer-events:none;
-         -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
-  .deco{position:absolute;pointer-events:none;transform:translate(-50%,-50%);z-index:1}
-  .deco svg{display:block;width:100%;height:100%}
+  header{text-align:center;padding:4px 28px 0}
+  .eyebrow{font-family:var(--latin);font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--soft);margin-bottom:16px}
+  h1{font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.55;margin:0 0 14px;letter-spacing:4px;color:var(--leaf2)}
+  .sub{font-family:var(--serif);font-size:14px;color:var(--soft);margin:0;letter-spacing:1px;line-height:2}
 
-  .station{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;
-           font:inherit;color:inherit;text-align:center;z-index:3;width:100px}
-  .gbox{position:relative;width:62px;height:60px;margin:0 auto;transition:filter .5s, opacity .5s}
-  .gbody{position:absolute;left:5px;right:5px;bottom:0;height:40px;border-radius:3px;background:var(--c);
-         box-shadow:0 10px 18px -8px rgba(60,50,35,.35)}
-  .gbody::before,.glid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:rgba(255,252,245,.85)}
-  .glid{position:absolute;left:0;right:0;top:12px;height:14px;border-radius:3px;background:var(--c);filter:brightness(1.05);
-        transform-origin:20% 100%;transition:transform .6s cubic-bezier(.3,1.3,.5,1),opacity .4s .15s;z-index:2;
-        box-shadow:0 2px 0 rgba(0,0,0,.05)}
-  .gbow{position:absolute;left:50%;top:-9px;width:26px;height:12px;margin-left:-13px}
-  .gbow::before,.gbow::after{content:"";position:absolute;top:0;width:11px;height:9px;border:2px solid rgba(255,252,245,.95);border-radius:50% 50% 10% 50%}
-  .gbow::before{left:0;transform:rotate(-18deg)} .gbow::after{right:0;transform:rotate(18deg) scaleX(-1)}
-  .slabel{display:block;margin-top:9px;font-family:var(--latin);font-size:13px;letter-spacing:2px;color:var(--soft)}
-  .slabel b{font-family:var(--serif);font-weight:400;font-size:12px;letter-spacing:1px}
-  .station.locked .gbox{filter:grayscale(1);opacity:.38}
-  .station.active .gbox{animation:breathe 2.4s ease-in-out infinite}
-  .station.active .slabel{color:var(--ink)}
-  .station.active::before{content:"";position:absolute;left:50%;top:30px;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;
-        background:radial-gradient(circle,rgba(255,240,210,.75),rgba(255,240,210,0) 70%);animation:glow 2.4s ease-in-out infinite;z-index:-1}
-  .station.active::after{content:"轻触拆开";position:absolute;left:50%;top:-24px;transform:translateX(-50%);white-space:nowrap;
-        font-family:var(--serif);font-size:11px;letter-spacing:2px;color:var(--ink);opacity:.75;animation:fade 2.4s ease-in-out infinite}
-  @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  @keyframes glow{0%,100%{transform:scale(.9);opacity:.6}50%{transform:scale(1.1);opacity:1}}
-  @keyframes fade{0%,100%{opacity:.45}50%{opacity:.9}}
-  .station.shake .gbox{animation:shake .45s}
-  @keyframes shake{20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
-  .station.opening .glid,.station.opened .glid{transform:translateY(-22px) rotate(-24deg);opacity:0}
-  .station.opened .gbox{opacity:.85}
-
-  /* 小车 */
-  .ride{position:absolute;z-index:4;width:88px;height:52px;pointer-events:none;transform:translate(-50%,-82%)}
-  .ride .inner{width:100%;height:100%;transition:transform .3s}
-  .ride .inner svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 6px 5px rgba(50,40,30,.18))}
-  .ride.moving .bob{animation:jiggle .4s ease-in-out infinite}
+  /* 小路插画 */
+  .scene{position:relative;height:150px;margin:18px 0 6px;overflow:hidden}
+  .scene svg.road{position:absolute;left:0;top:0;width:100%;height:100%}
+  .gift{position:absolute;width:30px;height:30px;transform:translate(-50%,-100%)}
+  .gift b{position:absolute;left:3px;right:3px;bottom:0;height:19px;border-radius:2px;background:var(--c);box-shadow:0 6px 10px -6px rgba(60,50,35,.4)}
+  .gift i{position:absolute;left:0;right:0;bottom:17px;height:7px;border-radius:2px;background:var(--c);filter:brightness(1.08)}
+  .gift b::after,.gift i::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--gold)}
+  .gift em{position:absolute;left:50%;bottom:23px;width:12px;height:8px;margin-left:-6px;border:2px solid var(--gold);border-radius:50% 50% 0 50%;transform:rotate(45deg)}
+  .tree{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+  .tree svg{display:block;width:100%;height:100%}
+  .rider{position:absolute;width:86px;height:50px;left:0;top:0;offset-path:path("M-60 118 C 80 60, 160 140, 260 95 S 420 70, 540 100");
+         offset-rotate:0deg;animation:drive 14s linear infinite}
+  .rider .bob{animation:jiggle .45s ease-in-out infinite}
+  .rider .flip{transform:scaleX(-1);width:100%;height:100%}
+  .rider svg{display:block;width:100%;height:100%}
+  @keyframes drive{from{offset-distance:0%}to{offset-distance:100%}}
   @keyframes jiggle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 
-  .start{position:absolute;transform:translate(-50%,-50%);font-family:var(--latin);font-style:italic;font-size:14px;
-         letter-spacing:1px;color:var(--soft);white-space:nowrap;z-index:2}
-
-  /* ===== 卡片（affirmation 风） ===== */
-  .overlay{position:fixed;inset:0;background:rgba(40,36,30,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
-           display:flex;align-items:center;justify-content:center;padding:26px;opacity:0;pointer-events:none;transition:opacity .4s;z-index:40}
-  .overlay.show{opacity:1;pointer-events:auto}
-  .card{width:100%;max-width:340px;background:#faf7f1;color:#3f3a33;border-radius:18px;overflow:hidden;position:relative;
-        box-shadow:0 30px 60px -20px rgba(40,30,20,.45);transform:translateY(30px) scale(.96);opacity:0;
-        transition:transform .6s cubic-bezier(.2,1,.3,1),opacity .5s}
-  .overlay.show .card{transform:none;opacity:1}
-  .photo{width:100%;aspect-ratio:4/5;max-height:58vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-  .photo img{width:100%;height:100%;object-fit:cover}
-  .photo .art{width:40%;margin-bottom:22%;opacity:.9;animation:rise .9s cubic-bezier(.2,1,.3,1)}
-  .photo .quote{position:absolute;left:0;right:0;bottom:0;padding:60px 24px 26px;
-        background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.22));color:#fffdf8;text-align:center;
-        font-family:var(--serif);font-size:17px;line-height:1.9;letter-spacing:1px;text-shadow:0 1px 8px rgba(0,0,0,.18)}
-  .photo .quote.on-photo{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.5));padding-top:80px}
-  .photo .spin{position:absolute;left:50%;top:45%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
-        border:2px solid rgba(255,250,242,.45);border-top-color:#fffaf2;animation:spin .9s linear infinite;display:none}
-  .photo.waiting .spin{display:block}
-  .photo.waiting img,.photo.waiting .quote{opacity:0}
-  .photo img,.photo .quote{transition:opacity .5s}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:.9}}
-  .meta{padding:16px 22px 22px;text-align:center}
-  .stop{font-family:var(--latin);font-size:12px;letter-spacing:3px;color:#9a9082;text-transform:uppercase;margin:0}
-  .from{font-family:var(--serif);font-size:13px;color:#7d756a;margin:8px 0 0;letter-spacing:1px}
-  .btn{display:inline-block;margin:16px auto 0;border:1px solid #3f3a33;background:#3f3a33;color:#faf7f1;font-family:var(--serif);
-       font-size:14px;letter-spacing:2px;padding:11px 28px;border-radius:30px;cursor:pointer;transition:transform .15s}
+  .cta{text-align:center;padding:10px 28px 0}
+  .btn{display:inline-block;min-width:220px;padding:15px 30px;border-radius:40px;background:var(--leaf2);color:#faf7f1;text-decoration:none;
+       font-family:var(--serif);font-size:16px;letter-spacing:4px;box-shadow:0 12px 24px -12px rgba(40,55,45,.6);transition:transform .2s}
   .btn:active{transform:scale(.97)}
-  .btn.ghost{background:transparent;color:#3f3a33}
+  .alt{display:block;margin-top:16px;font-family:var(--serif);font-size:13px;color:var(--soft);letter-spacing:1px;text-decoration:none}
+  .alt span{border-bottom:1px solid currentColor;padding-bottom:2px}
 
-  .finale{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,170%);z-index:35;
-          background:#faf7f1;color:#3f3a33;border-radius:18px;padding:22px 24px;text-align:center;width:min(88vw,340px);
-          box-shadow:0 24px 50px -16px rgba(40,30,20,.4);transition:transform .8s cubic-bezier(.2,1,.3,1)}
-  .finale.show{transform:translate(-50%,0)}
-  .finale .eyebrow{color:#9a9082;margin-bottom:8px}
-  .fin-btns{display:flex;gap:10px;justify-content:center;margin-top:16px}
-  .fin-btns .btn{margin:0;padding:11px 18px;text-decoration:none;font-size:13.5px;letter-spacing:1.5px}
-  .finale p{margin:0;font-family:var(--serif);font-size:16px;line-height:1.9;letter-spacing:1px}
-  canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:38}
-  .loading{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:50;
-           background:#f4efe6;color:#7d756a;font-family:var(--serif);font-size:15px;letter-spacing:2px;line-height:2}
-  body.is-loading .loading{display:flex}
-  .pv{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:45;background:rgba(47,74,58,.9);color:#faf7f1;font-size:12px;
-      letter-spacing:1px;padding:7px 14px;border-radius:20px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-  footer{text-align:center;font-family:var(--latin);font-style:italic;font-size:13px;color:var(--soft);opacity:.8;padding:20px 0 50px;letter-spacing:1px}
+  .steps{margin:40px 22px 0;background:rgba(255,252,246,.72);border:1px solid rgba(140,120,90,.14);border-radius:18px;padding:8px 22px;
+         backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .step{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid rgba(140,120,90,.12)}
+  .step:last-child{border-bottom:0}
+  .num{flex:none;font-family:var(--latin);font-style:italic;font-size:22px;line-height:1;color:var(--accent);width:26px;padding-top:2px}
+  .step h3{margin:0 0 5px;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:2px;color:var(--ink)}
+  .step p{margin:0;font-family:var(--serif);font-size:13px;line-height:1.85;color:var(--soft);letter-spacing:.5px}
+
+  .note{text-align:center;margin:30px 28px 0;font-family:var(--serif);font-size:13px;line-height:2;color:var(--soft);letter-spacing:1px}
+  footer{text-align:center;margin-top:34px;font-family:var(--latin);font-style:italic;font-size:13px;letter-spacing:2px;color:var(--soft);opacity:.85}
+  .rule{width:28px;height:1px;background:var(--soft);opacity:.5;margin:0 auto 14px}
 </style>
-<link rel="stylesheet" href="themes.css">
 </head>
 <body data-bg="holiday">
-
 <script src="art.js"></script>
-
-<div class="maker">
-  <div class="t">Maker preview · 示例预览 · <a href="make.html" style="color:#4a4640">去做一份自己的 →</a></div>
-  <div class="row" id="bgRow"></div>
-  <div class="row" id="rideRow"></div>
-  <div class="row" id="numRow" style="margin-bottom:0"></div>
-</div>
+<script src="rides.js"></script>
 
 <div class="amb-layer amb-fixed" id="amb"></div>
-<svg class="top-garland" id="topGarland" aria-hidden="true"></svg>
-<header>
-  <div class="eyebrow">A little journey of gifts</div>
-  <h1 id="title">一路有惊喜</h1>
-  <p class="sub" id="sub">跟着指引探索旅途<br>每一站，都有一份心意</p>
-  <div class="rule"></div>
-</header>
 
-<div class="world" id="world">
-  <svg class="map" id="map" xmlns="http://www.w3.org/2000/svg"></svg>
-</div>
+<main>
+  <svg class="top-garland" id="garland"></svg>
 
-<footer>made with love · Little Surprise Studio</footer>
+  <header>
+    <div class="eyebrow">Little Surprise Studio</div>
+    <h1>亲手制作一份<br>小惊喜</h1>
+    <p class="sub">把照片和想说的话，装进一条礼物小路<br>让 TA 一站一站，拆开你的心意</p>
+  </header>
 
-<div class="overlay" id="overlay">
-  <div class="card" role="dialog" aria-modal="true">
-    <div class="photo" id="photo"></div>
-    <div class="meta">
-      <p class="stop" id="stop"></p>
-      <p class="from" id="from"></p>
-      <button class="btn" id="close">收下啦，继续出发</button>
-    </div>
+  <div class="scene" id="scene">
+    <svg class="road" viewBox="0 0 460 150" preserveAspectRatio="none">
+      <path d="M-60 118 C 80 60, 160 140, 260 95 S 420 70, 540 100" fill="none" style="stroke:var(--roadEdge)" stroke-width="22" stroke-linecap="round"/>
+      <path d="M-60 118 C 80 60, 160 140, 260 95 S 420 70, 540 100" fill="none" style="stroke:var(--road)" stroke-width="18" stroke-linecap="round"/>
+      <path d="M-60 118 C 80 60, 160 140, 260 95 S 420 70, 540 100" fill="none" style="stroke:var(--dash)" stroke-width="1.4" stroke-dasharray="5 7"/>
+    </svg>
+    <div class="rider"><div class="flip" id="rideBox"></div></div>
   </div>
-</div>
 
-<div class="finale" id="finale">
-  <div class="eyebrow">The end · 旅程完成</div>
-  <p><span id="doneText"></span><br><span id="lastWords">谢谢你出现在我的这一年里</span></p>
-  <div class="fin-btns">
-    <button class="btn ghost" id="replay">再走一遍</button>
-    <a class="btn" id="giftBack" href="make.html">亲手制作一份回礼</a>
+  <div class="cta">
+    <a class="btn" href="make.html">开始制作</a>
+    <a class="alt" href="card.html?maker=0"><span>先看看收到礼物是什么样子</span> →</a>
   </div>
-</div>
 
-<canvas id="fx"></canvas>
-<div class="loading" id="loading">正在打开礼物…</div>
+  <section class="steps">
+    <div class="step"><div class="num">01</div><div><h3>选背景和交通工具</h3><p>圣诞限定、感恩、爱意、草地、晴空、星夜；小鹿雪橇、小火车、复古小车……</p></div></div>
+    <div class="step"><div class="num">02</div><div><h3>一站放一份心意</h3><p>每一站放一张照片和一段话，几站都可以，最后写下结尾的一句话。</p></div></div>
+    <div class="step"><div class="num">03</div><div><h3>生成专属链接，发给 TA</h3><p>发到微信或短信里，TA 不用注册，点开就能一站一站拆礼物，还能亲手做一份回礼。</p></div></div>
+  </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
-<script src="rides.js"></script>
+  <p class="note">不需要注册，也不用下载任何东西<br>做好的礼物，只有拿到专属链接的人才能打开</p>
+
+  <footer><div class="rule"></div>Handmade · a little surprise</footer>
+</main>
+
 <script>
-/* ====== 示例内容（以后由制作者填写） ======
-   photo 填图片网址就显示照片；留空就显示柔和底色 + 小插画 */
-const allGifts = [
-  {color:"#c4876a", art:"d-sprig",  bg:"linear-gradient(170deg,#e8d5c4,#c9a58c)", photo:"",
-   text:"记得那个下雨的早晨吗？<br>你把热咖啡塞到我手里<br>那一刻，整天都暖了"},
-  {color:"#9aab88", art:"d-flower", bg:"linear-gradient(170deg,#dfe5d3,#a9b997)", photo:"",
-   text:"谢谢你一直相信我<br>连我自己都不太确定的时候"},
-  {color:"#d8b98a", art:"d-star",   bg:"linear-gradient(170deg,#efe2c8,#cfb183)", photo:"",
-   text:"这一年拍了好多照片<br>最喜欢的那些里，都有你"},
-  {color:"#93a7b0", art:"d-moon",   bg:"linear-gradient(170deg,#c9d4da,#7f949f)", photo:"",
-   text:"那些聊到半夜的电话<br>是我最珍贵的秘密基地"},
-  {color:"#d9a9a0", art:"d-flower", bg:"linear-gradient(170deg,#f1dcd6,#cf9f95)", photo:"",
-   text:"欠你的那块蛋糕<br>下次见面一定补上<br>还要加草莓"},
-  {color:"#7d9183", art:"d-pinesnow", bg:"linear-gradient(170deg,#d6dfd8,#7f9486)", photo:"",
-   text:"圣诞快乐<br>愿你新的一年<br>每天都有小小的好事发生"},
-  {color:"#b7a1b8", art:"d-star", bg:"linear-gradient(170deg,#e6dce6,#a993ab)", photo:"",
-   text:"谢谢你听我说完<br>所有没头没尾的心事"},
-  {color:"#c9a36b", art:"d-sprig", bg:"linear-gradient(170deg,#efe0c4,#c4a170)", photo:"",
-   text:"明年也要一起<br>去看海、吃好吃的、慢慢变好"}
-];
-
-/* ====== 真实卡片：网址带 ?c=专属码 时，从数据库读取 ====== */
-const SUPABASE_URL = 'https://tqxddcpcpfvuufvcmyfq.supabase.co';
-const SUPABASE_KEY = 'sb_publishable__nmS1lzYnkT_z6OpGGyG3Q_IZYtAC78';
-const CARD_SLUG = new URLSearchParams(location.search).get('c');
-const esc = t => String(t || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-
-(async function(){
-  if (new URLSearchParams(location.search).get('preview') === '1') {   // 制作页“先自己看看”：内容只在本机
-    let card = null;
-    try { card = JSON.parse(localStorage.getItem('lss_preview')); } catch (e) {}
-    document.querySelector('.maker').style.display = 'none';
-    if (card) {
-      const tag = document.createElement('div'); tag.className = 'pv';
-      tag.textContent = '预览中 · 关掉这一页可回去修改';
-      if (window.self === window.top) document.body.appendChild(tag);   // 在制作页里预览时，不用这个提示
-      document.getElementById('giftBack').style.display = 'none';
-      boot(card); return;
-    }
-  }
-  if (!CARD_SLUG) { boot(null); return; }
-  document.body.classList.add('is-loading');
-  document.querySelector('.maker').style.display = 'none';
-  try {
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const { data, error } = await db.rpc('get_card', { p_slug: CARD_SLUG });
-    if (error) throw error;
-    if (!data || !data.length) { document.getElementById('loading').innerHTML = '没有找到这份礼物<br>请确认链接是否完整'; return; }
-    document.body.classList.remove('is-loading');
-    boot(data[0]);
-  } catch (e) {
-    console.error(e);
-    document.getElementById('loading').innerHTML = '礼物暂时打不开<br>请稍后再试一次';
-  }
-})();
-
-function boot(card){
-let gifts;
-if (card) {
-  gifts = card.gifts.map((g, i) => ({ ...allGifts[i % allGifts.length], photo: g.photo || '',
-                                       text: esc(g.text).replace(/\n/g, '<br>') }));
-} else {
-  // 示例：礼物数量可以是 1 个到很多个；预览时可在网址加 ?n=4 试试不同数量（默认 6 个）
-  const N = Math.max(1, Math.min(allGifts.length, parseInt(new URLSearchParams(location.search).get('n')) || 6));
-  gifts = allGifts.slice(0, N);
-}
-gifts.forEach(g => { if (g.photo) { const im = new Image(); im.src = g.photo; } });   // 提前加载照片
-const FROM = card && card.maker_name ? 'from ' + card.maker_name : "from 爱你的朋友";
-if (card) {
-  const title = card.title || '一路有惊喜';
-  document.getElementById('title').textContent = title;
-  document.title = title + ' · Little Surprise Studio';
-  if (card.recipient_name) document.getElementById('sub').innerHTML = `给 ${esc(card.recipient_name)} 的礼物<br>跟着指引探索旅途，每一站都有一份心意`;
-  if (card.final_message) document.getElementById('lastWords').textContent = card.final_message;
-  if (card.maker_name) document.getElementById('giftBack').href = 'make.html?to=' + encodeURIComponent(card.maker_name);
-}
-
-const THEMES = {
-  holiday:{name:"圣诞限定 Holiday", deco:["d-pinesnow","d-ornament","d-giftbox","d-pine","d-ornament2","d-candle","d-pinesnow","d-star"]},
-  thanks: {name:"感恩 Thanks",      deco:["d-leaf","d-wheat","d-candle","d-round","d-leaf","d-sprig","d-wheat","d-leaf"]},
-  love:   {name:"爱意 Love",        deco:["d-heart","d-flower","d-heart-s","d-cloud","d-heart","d-sprig","d-heart-s","d-flower"]},
-  meadow:{name:"草地 Meadow", deco:["d-round","d-flower","d-pine","d-sprig","d-round","d-flower","d-sprig","d-pine"]},
-  sky:   {name:"晴空 Sky",    deco:["d-cloud","d-bird","d-cloud","d-sprig","d-cloud","d-bird","d-flower","d-cloud"]},
-  night: {name:"星夜 Night",  deco:["d-star","d-moon","d-pine","d-star","d-house","d-star","d-pine","d-star"]}
-};
-
-
-
-const params = new URLSearchParams(location.search);
-const wantBg = card ? card.background : params.get('bg'), wantRide = card ? card.ride : params.get('ride');
-let theme = THEMES[wantBg] ? wantBg : 'holiday';
-let rideKey = RIDES[wantRide] ? wantRide : 'sleigh';
-if (params.get('maker') === '0') document.querySelector('.maker').style.display = 'none';
-
-/* ====== 画路 ====== */
-const W = 400, GAP = 240, TOP = 90;
-const H = TOP + GAP * gifts.length + 70;
-const svg = document.getElementById('map');
-const world = document.getElementById('world');
-svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-const NS = 'http://www.w3.org/2000/svg';
-function mk(tag, attrs){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
-
-// 远处的山丘
-const hills = mk('svg', {viewBox:'0 0 600 200', preserveAspectRatio:'none', class:'hills'});
-hills.appendChild(mk('path', {d:'M0 120 Q90 60 190 100 T390 90 T600 110 V200 H0 Z', style:'fill:var(--hill1)'}));
-hills.appendChild(mk('path', {d:'M0 160 Q120 110 250 145 T470 135 T600 150 V200 H0 Z', style:'fill:var(--hill2)', opacity:.7}));
-world.insertBefore(hills, svg);
-
-const startPt = {x:200, y:30};
-const pts = gifts.map((_, i) => ({ x: i % 2 === 0 ? 105 : 295, y: TOP + 70 + i * GAP }));
-const segs = [];
-let prev = startPt, d = `M${startPt.x},${startPt.y}`;
-pts.forEach(p => {
-  const c1 = {x: prev.x, y: prev.y + GAP * .55}, c2 = {x: p.x, y: p.y - GAP * .55};
-  segs.push(`M${prev.x},${prev.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${p.x},${p.y}`);
-  d += ` C${c1.x},${c1.y} ${c2.x},${c2.y} ${p.x},${p.y}`;
-  prev = p;
-});
-svg.appendChild(mk('path', {d, fill:'none', style:'stroke:var(--roadEdge)', 'stroke-width':34, 'stroke-linecap':'round'}));
-svg.appendChild(mk('path', {d, fill:'none', style:'stroke:var(--road)', 'stroke-width':30, 'stroke-linecap':'round'}));
-svg.appendChild(mk('path', {d, fill:'none', style:'stroke:var(--dash)', 'stroke-width':1.6, 'stroke-dasharray':'2 9', 'stroke-linecap':'round'}));
-const trail = mk('path', {d, fill:'none', style:'stroke:var(--trail)', 'stroke-width':2.2, 'stroke-linecap':'round', opacity:.9});
-svg.appendChild(trail);
-const segEls = segs.map(s => { const e = mk('path', {d:s, fill:'none', stroke:'none'}); svg.appendChild(e); return e; });
-const segLens = segEls.map(e => e.getTotalLength());
-const totalLen = trail.getTotalLength();
-trail.style.strokeDasharray = totalLen;
-trail.style.strokeDashoffset = totalLen;
-
-function place(el, x, y){ el.style.left = x / W * 100 + '%'; el.style.top = y / H * 100 + '%'; }
-
-const startTag = document.createElement('div'); startTag.className = 'start'; startTag.textContent = 'start here';
-place(startTag, startPt.x + 72, startPt.y + 6); world.appendChild(startTag);
-
-/* 装饰：放在路的外侧，大小错落 */
-const decoEls = [];
-function drawDeco(){
-  decoEls.forEach(e => e.remove()); decoEls.length = 0;
-  const list = ART[theme].deco;
-  const spots = [];
-  pts.forEach((p, i) => {
-    const out = i % 2 === 0 ? 1 : -1;
-    spots.push({x: p.x + out * 150, y: p.y - 40, s: 46});
-    spots.push({x: p.x + out * 120, y: p.y + 55, s: 30});
-    if (i < pts.length - 1) spots.push({x: 200 - out * 160, y: p.y + GAP * .5, s: 38});
-    // 再多放几个，让主题更丰富
-    spots.push({x: p.x - out * 80, y: p.y - 95, s: 32});
-    spots.push({x: p.x + out * 175, y: p.y + 95, s: 38});
-  });
-  spots.forEach((sp, i) => {
-    const id = list[i % list.length];
-    const wide = !!ART_WIDE[id];
-    const e = document.createElement('div'); e.className = 'deco';
-    e.style.width = (wide ? sp.s * 1.6 : sp.s) / W * 100 + '%';
-    e.style.aspectRatio = wide ? '60 / 36' : '40 / 50';
-    e.innerHTML = `<svg viewBox="${wide ? '0 0 60 36' : '0 0 40 50'}"><use href="#${id}"/></svg>`;
-    place(e, sp.x, sp.y);
-    world.appendChild(e); decoEls.push(e);
-  });
-}
-
-/* 礼物站 */
-const NUM = '一二三四五六七八九十';
-const cn = n => n <= 10 ? (n === 10 ? '十' : NUM[n - 1]) : String(n);
-document.getElementById('doneText').textContent = gifts.length === 1 ? '这份心意，已经送达' : `${cn(gifts.length)}份心意，全部送达`;
-const stations = pts.map((p, i) => {
-  const b = document.createElement('button');
-  b.className = 'station locked';
-  b.style.setProperty('--c', gifts[i].color);
-  b.innerHTML = `<div class="gbox"><div class="glid"><div class="gbow"></div></div><div class="gbody"></div></div>
-                 <span class="slabel">No.${i + 1} · <b>第${cn(i + 1)}站</b></span>`;
-  place(b, p.x + (i % 2 === 0 ? 1 : -1) * 72, p.y);
-  b.addEventListener('click', () => tapStation(i));
-  world.appendChild(b);
-  return b;
-});
-
-/* 小车 */
-const ride = document.createElement('div'); ride.className = 'ride';
-ride.innerHTML = '<div class="inner"></div>';
-world.appendChild(ride);
-const rideInner = ride.querySelector('.inner');
-function setRide(){ rideInner.innerHTML = `<svg viewBox="0 0 96 56">${RIDES[rideKey].svg}</svg>`; }
-function faceTo(dx){ if (Math.abs(dx) < .3) return; rideInner.style.transform = dx > 0 ? 'scaleX(-1)' : 'scaleX(1)'; }
-place(ride, startPt.x, startPt.y);
-
-/* ====== 流程 ====== */
-let current = -1, openedCount = 0, busy = false;
-
-function driveTo(i, done){
-  busy = true; ride.classList.add('moving');
-  const seg = segEls[i], len = segLens[i];
-  const before = segLens.slice(0, i).reduce((a, b) => a + b, 0);
-  const dur = 2400, t0 = performance.now();
-  let lastX = null;
-  function step(now){
-    const t = Math.min(1, (now - t0) / dur);
-    const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    const p = seg.getPointAtLength(e * len);
-    if (lastX !== null) faceTo(p.x - lastX);
-    lastX = p.x;
-    place(ride, p.x, p.y);
-    trail.style.strokeDashoffset = totalLen - (before + e * len);
-    const r = ride.getBoundingClientRect();
-    const target = window.scrollY + r.top - window.innerHeight * 0.45;
-    window.scrollTo(0, window.scrollY + (target - window.scrollY) * 0.1);
-    if (t < 1) requestAnimationFrame(step);
-    else { ride.classList.remove('moving'); current = i; busy = false; done && done(); }
-  }
-  requestAnimationFrame(step);
-}
-function activate(i){ stations[i].classList.remove('locked'); stations[i].classList.add('active'); }
-
-function tapStation(i){
-  if (busy) return;
-  const s = stations[i];
-  if (s.classList.contains('opened')) { showCard(i); return; }
-  if (i !== current || !s.classList.contains('active')) {
-    s.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(calc(-50% - 4px),-50%)'},
-               {transform:'translate(calc(-50% + 4px),-50%)'},{transform:'translate(-50%,-50%)'}],{duration:300});
-    return;
-  }
-  busy = true;
-  s.classList.remove('active'); s.classList.add('shake');
-  if (navigator.vibrate) navigator.vibrate(15);
-  setTimeout(() => { s.classList.remove('shake'); s.classList.add('opening'); sparkle(s); }, 450);
-  setTimeout(() => { s.classList.remove('opening'); s.classList.add('opened'); openedCount++; busy = false; showCard(i); }, 1000);
-}
-
-const overlay = document.getElementById('overlay');
-let shownIndex = -1;
-function showCard(i){
-  const g = gifts[i];
-  shownIndex = i;
-  document.getElementById('stop').textContent = `Gift ${i + 1} of ${gifts.length}`;
-  const ph = document.getElementById('photo');
-  ph.style.background = g.bg;
-  ph.classList.toggle('waiting', !!g.photo);
-  ph.innerHTML = (g.photo ? `<img alt=""><div class="spin"></div>`
-                          : `<svg class="art" viewBox="0 0 40 50" style="--leaf:#fffaf2;--leaf2:#fffaf2;--trunk:#fffaf2;--petal:#fffaf2;--accent:rgba(255,250,242,.55);--white:rgba(255,255,255,.55)"><use href="#${g.art}"/></svg>`)
-               + `<div class="quote${g.photo ? ' on-photo' : ''}">${g.text}</div>`;
-  if (g.photo) {       // 照片和文字一起出现：照片加载好之前先转小圆圈
-    const img = ph.querySelector('img');
-    img.onload = img.onerror = () => ph.classList.remove('waiting');
-    img.src = g.photo;
-    if (img.complete) ph.classList.remove('waiting');
-  }
-  document.getElementById('from').textContent = FROM;
-  const fresh = (i === current && openedCount === i + 1);
-  document.getElementById('close').textContent = !fresh ? '收下啦' : (i === gifts.length - 1 ? '收下最后一份' : '收下啦，继续出发');
-  overlay.classList.add('show');
-}
-function closeCard(){
-  overlay.classList.remove('show');
-  const i = shownIndex;
-  if (i === current && openedCount === i + 1) {
-    if (i < gifts.length - 1) setTimeout(() => driveTo(i + 1, () => activate(i + 1)), 400);
-    else setTimeout(celebrate, 400);
-  }
-}
-document.getElementById('close').addEventListener('click', closeCard);
-overlay.addEventListener('click', e => { if (e.target === overlay) closeCard(); });
-document.getElementById('replay').addEventListener('click', () => {
-  document.getElementById('finale').classList.remove('show');
-  stations.forEach(s => { s.className = 'station locked'; });
-  current = -1; openedCount = 0;
-  trail.style.strokeDashoffset = totalLen;
-  place(ride, startPt.x, startPt.y);
-  window.scrollTo({top:0, behavior:'smooth'});
-  setTimeout(() => driveTo(0, () => activate(0)), 900);
-});
-
-/* ====== 光点 & 礼花 ====== */
-function sparkle(el){
-  const r = el.querySelector('.gbox').getBoundingClientRect();
-  const cx = r.left + r.width / 2, cy = r.top + r.height / 3;
-  for (let k = 0; k < 12; k++){
-    const s = document.createElement('span');
-    const a = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 45, sz = 3 + Math.random() * 4;
-    s.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${sz}px;height:${sz}px;border-radius:50%;
-      background:${['#f3dca8','#fffaf0','#e9b9a4','#c9d6b8'][k % 4]};pointer-events:none;z-index:39;box-shadow:0 0 6px rgba(255,240,200,.9)`;
-    document.body.appendChild(s);
-    s.animate([{transform:'translate(0,0)',opacity:1},
-               {transform:`translate(${Math.cos(a)*dist}px,${Math.sin(a)*dist-25}px)`,opacity:0}],
-              {duration:900, easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish = () => s.remove();
-  }
-}
-const fx = document.getElementById('fx'), ctx = fx.getContext('2d');
-let parts = [], fxRunning = false;
-function sizeFx(){ const dpr = window.devicePixelRatio || 1; fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
-addEventListener('resize', sizeFx); sizeFx();
-const COLORS = ['#e9b9a4','#f3dca8','#c9d6b8','#b9cad3','#f1d3cc','#fffaf0','#d8b98a'];
-function firework(x, y){
-  const n = 54, col = COLORS[Math.floor(Math.random() * COLORS.length)];
-  for (let i = 0; i < n; i++){
-    const a = (i / n) * Math.PI * 2, sp = 1.6 + Math.random() * 3;
-    parts.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:1, col: Math.random() < .35 ? '#fffaf0' : col, r:1.6 + Math.random()*1.6});
-  }
-}
-function confetti(){
-  for (let i = 0; i < 70; i++){
-    parts.push({x:Math.random()*innerWidth, y:-20 - Math.random()*innerHeight*.5, vx:(Math.random()-.5)*1.2, vy:1.2+Math.random()*1.8,
-                life:1.7, col:COLORS[i % COLORS.length], rect:true, rot:Math.random()*6});
-  }
-}
-function loop(){
-  ctx.clearRect(0, 0, innerWidth, innerHeight);
-  parts = parts.filter(p => p.life > 0);
-  for (const p of parts){
-    p.x += p.vx; p.y += p.vy;
-    if (p.rect){ p.vy += .015; p.rot += .08; p.life -= .006; }
-    else { p.vx *= .97; p.vy = p.vy * .97 + .045; p.life -= .012; }
-    ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
-    ctx.fillStyle = p.col;
-    if (p.rect){ ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-4, -1.5, 8, 3); ctx.restore(); }
-    else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); }
-  }
-  ctx.globalAlpha = 1;
-  if (parts.length) requestAnimationFrame(loop); else fxRunning = false;
-}
-function celebrate(){
-  if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
-  let k = 0;
-  const shoot = () => {
-    firework(innerWidth * (.2 + Math.random() * .6), innerHeight * (.15 + Math.random() * .35));
-    if (!fxRunning){ fxRunning = true; requestAnimationFrame(loop); }
-    if (++k < 7) setTimeout(shoot, 420);
-  };
-  shoot(); confetti();
-  setTimeout(() => document.getElementById('finale').classList.add('show'), 1000);
-}
-
-/* ====== 制作者选项 ====== */
-function chips(rowId, data, getCur, setCur){
-  const row = document.getElementById(rowId);
-  row.innerHTML = '';
-  Object.entries(data).forEach(([k, v]) => {
-    const c = document.createElement('button');
-    c.className = 'chip' + (getCur() === k ? ' on' : '');
-    c.textContent = v.name;
-    c.onclick = () => { setCur(k); chips(rowId, data, getCur, setCur); };
-    row.appendChild(c);
-  });
-}
-function applyTheme(){
-  document.body.dataset.bg = theme; drawDeco();
-  drawGarland(document.getElementById('topGarland'), theme);
+  const theme = 'holiday';
+  drawGarland(document.getElementById('garland'), theme);
   drawAmbient(document.getElementById('amb'), theme);
-}
-chips('bgRow', THEMES, () => theme, k => { theme = k; applyTheme(); });
-chips('rideRow', RIDES, () => rideKey, k => { rideKey = k; setRide(); });
-applyTheme(); setRide();
-// 预览不同礼物数量（换数量会重新加载页面）
-(function(){
-  const row = document.getElementById('numRow');
-  for (let n = 1; n <= allGifts.length; n++){
-    const c = document.createElement('button');
-    c.className = 'chip' + (n === gifts.length ? ' on' : '');
-    c.textContent = n + ' 份';
-    c.onclick = () => { const q = new URLSearchParams(location.search); q.set('n', n); q.set('bg', theme); q.set('ride', rideKey); location.search = q.toString(); };
-    row.appendChild(c);
-  }
-})();
+  document.getElementById('rideBox').innerHTML = `<svg viewBox="0 0 96 56">${RIDES.sleigh.svg}</svg>`;
 
-setTimeout(() => driveTo(0, () => activate(0)), 1000);
-} // boot 结束
+  // 路边：三份礼物和几棵小树
+  const scene = document.getElementById('scene');
+  const W = 460, H = 150;
+  const place = (el, x, y) => { el.style.left = (x / W * 100) + '%'; el.style.top = (y / H * 100) + '%'; scene.appendChild(el); };
+  [[130, 100, '#b5574b'], [262, 98, '#9aab88'], [392, 84, '#e6cf9f']].forEach(([x, y, c]) => {
+    const g = document.createElement('div'); g.className = 'gift'; g.style.setProperty('--c', c);
+    g.innerHTML = '<em></em><i></i><b></b>'; place(g, x, y);
+  });
+  [[34, 70, 'd-pinesnow', 34], [196, 62, 'd-pine', 26], [330, 140, 'd-pinesnow', 30], [440, 58, 'd-pine', 24], [70, 146, 'd-wreath', 22]].forEach(([x, y, id, s]) => {
+    const t = document.createElement('div'); t.className = 'tree';
+    t.style.width = s + 'px'; t.style.height = s * 1.25 + 'px'; t.innerHTML = artUse(id); place(t, x, y);
+  });
 </script>
 </body>
 </html>
