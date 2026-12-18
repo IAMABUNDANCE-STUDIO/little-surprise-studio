@@ -162,8 +162,8 @@
   .wxopen[hidden]{display:none}
   .wxopen .wxg{position:absolute;top:0;left:-4%;width:108%;height:auto;overflow:visible}
   .wxopen .arrow{position:absolute;top:6px;right:18px;width:74px;height:100px;z-index:3}
-  .wxopen .arrow path{stroke:var(--accent)}
-  .wxopen .tapme{position:absolute;top:104px;right:22px;z-index:3;font-size:12.5px;color:var(--accent);letter-spacing:1px;transform:rotate(-6deg)}
+  .wxopen .arrow path{stroke:#2a2622}
+  .wxopen .tapme{position:absolute;top:106px;right:16px;z-index:3;font-size:17px;font-weight:600;color:#2a2622;letter-spacing:2px;transform:rotate(-6deg)}
   .wxopen .inner{position:relative;z-index:2;padding:150px 28px 0}
   .wxopen .eb{font-family:var(--latin);font-style:italic;font-size:14px;letter-spacing:3px;color:var(--soft);margin-bottom:10px}
   .wxopen .wxh{font-weight:600;font-size:23px;letter-spacing:3px;line-height:1.7;margin:0 0 6px;color:var(--leaf2)}
@@ -183,9 +183,8 @@
 </head>
 <body>
 <div class="wxopen" id="wxopen" data-bg="holiday" hidden>
-  <svg class="wxg" id="wxGarland" aria-hidden="true"></svg>
   <div class="amb-layer" id="wxAmb"></div>
-  <svg class="arrow" viewBox="0 0 80 110" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 104 C 20 60, 40 30, 70 10"/><path d="M52 10 L70 10 L66 28"/></svg>
+  <svg class="arrow" viewBox="0 0 80 110" fill="none" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 104 C 20 60, 40 30, 70 10"/><path d="M52 10 L70 10 L66 28"/></svg>
   <div class="tapme">点这里</div>
   <div class="inner">
     <div class="eb">Almost there</div>
@@ -201,7 +200,6 @@
     document.getElementById('wxopen').hidden = false;
     window.addEventListener('DOMContentLoaded', function(){
       try {
-        drawGarland(document.getElementById('wxGarland'), 'holiday');
         drawAmbient(document.getElementById('wxAmb'), 'holiday');
         document.getElementById('wxSled').innerHTML = '<svg viewBox="0 0 96 56">' + RIDES.sleigh.svg + '</svg>';
       } catch (e) {}
