@@ -128,11 +128,13 @@
        color:#7d756a;font-family:var(--serif);font-size:13px;letter-spacing:1.5px;cursor:pointer}
   .savecard svg{width:15px;height:15px;flex:none}
   .savecard:disabled{opacity:.6;cursor:default}
-  .savebox{position:fixed;inset:0;z-index:70;background:rgba(40,36,30,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  .savebox{position:fixed;inset:0;z-index:70;background:#f4efe6;display:flex;flex-direction:column;align-items:center;justify-content:center;
        gap:16px;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
-  .savebox p{margin:0;color:#faf7f1;font-family:var(--serif);font-size:16px;letter-spacing:2px}
-  .savebox img{display:block;max-width:100%;max-height:calc(100% - 120px);border-radius:10px;-webkit-touch-callout:default}
-  .savebox .btn{margin:0;background:transparent;color:#faf7f1;border-color:rgba(250,247,241,.6)}
+  .savebox p{margin:0;color:#c8372d;font-family:var(--serif);font-weight:600;font-size:clamp(22px,7vw,27px);line-height:1.4;letter-spacing:1px;white-space:nowrap}
+  .savebox .down{width:26px;height:30px;flex:none;margin:-8px 0 -4px;animation:nudge 1.4s ease-in-out infinite}
+  @keyframes nudge{50%{transform:translateY(5px)}}
+  .savebox img{display:block;max-width:100%;max-height:calc(100% - 168px);border-radius:10px;box-shadow:0 14px 34px -12px rgba(60,45,30,.45);-webkit-touch-callout:default}
+  .savebox .btn{margin:0;background:transparent;color:#3f3a33}
 
   .finale{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,170%);z-index:35;
           background:#faf7f1;color:#3f3a33;border-radius:18px;padding:22px 24px;text-align:center;width:min(88vw,340px);

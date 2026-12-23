@@ -129,7 +129,9 @@ function showForLongPress(blob){
     r.onerror = () => fail(r.error);
     r.onload = () => {
       const box = document.createElement('div'); box.className = 'savebox';
-      box.innerHTML = '<p>长按图片，保存到手机</p><img alt="礼物卡片"><button class="btn">返回</button>';
+      box.innerHTML = '<p>长按图片，保存到手机</p>'
+        + '<svg class="down" viewBox="0 0 26 30" fill="none" stroke="#c8372d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v23M4 17l9 9 9-9"/></svg>'
+        + '<img alt="礼物卡片"><button class="btn">返回</button>';
       box.querySelector('img').src = r.result;
       box.querySelector('button').onclick = () => box.remove();
       document.body.appendChild(box);
