@@ -124,6 +124,15 @@
        font-size:14px;letter-spacing:2px;padding:11px 28px;border-radius:30px;cursor:pointer;transition:transform .15s}
   .btn:active{transform:scale(.97)}
   .btn.ghost{background:transparent;color:#3f3a33}
+  .savecard{display:flex;align-items:center;justify-content:center;gap:7px;margin:10px auto -8px;padding:9px 16px;border:0;background:none;
+       color:#7d756a;font-family:var(--serif);font-size:13px;letter-spacing:1.5px;cursor:pointer}
+  .savecard svg{width:15px;height:15px;flex:none}
+  .savecard:disabled{opacity:.6;cursor:default}
+  .savebox{position:fixed;inset:0;z-index:70;background:rgba(40,36,30,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;
+       gap:16px;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+  .savebox p{margin:0;color:#faf7f1;font-family:var(--serif);font-size:16px;letter-spacing:2px}
+  .savebox img{display:block;max-width:100%;max-height:calc(100% - 120px);border-radius:10px;-webkit-touch-callout:default}
+  .savebox .btn{margin:0;background:transparent;color:#faf7f1;border-color:rgba(250,247,241,.6)}
 
   .finale{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,170%);z-index:35;
           background:#faf7f1;color:#3f3a33;border-radius:18px;padding:22px 24px;text-align:center;width:min(88vw,340px);
@@ -185,6 +194,10 @@
       <p class="stop" id="stop"></p>
       <p class="from" id="from"></p>
       <button class="btn" id="close">收下啦，继续出发</button>
+      <button class="savecard" id="saveCard">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.8 7L8 10.2 11.2 7M2.5 13.5h11"/></svg>
+        <span id="saveText">保存这张卡片</span>
+      </button>
     </div>
   </div>
 </div>
@@ -209,6 +222,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script src="rides.js"></script>
+<script src="save-card.js"></script>
 <script>
 /* ====== 示例内容（以后由制作者填写） ======
    photo 填图片网址就显示照片；留空就显示柔和底色 + 小插画 */
@@ -470,8 +484,22 @@ function showCard(i){
   document.getElementById('from').textContent = FROM;
   const fresh = (i === current && openedCount === i + 1);
   document.getElementById('close').textContent = !fresh ? '收下啦' : (i === gifts.length - 1 ? '收下最后一份' : '收下啦，继续出发');
+  setSaveText('保存这张卡片');
+  SaveCard.prepare(g, FROM).catch(() => {});    // 先合成好，点保存时不用等
   overlay.classList.add('show');
 }
+/* 保存这张卡片 */
+const saveBtn = document.getElementById('saveCard');
+function setSaveText(t){ document.getElementById('saveText').textContent = t; }
+saveBtn.addEventListener('click', async () => {
+  const i = shownIndex;
+  let done = '保存这张卡片';
+  saveBtn.disabled = true; setSaveText('正在准备…');
+  try { if (await SaveCard.save(gifts[i], FROM, `little-surprise-${i + 1}.jpg`)) done = '已保存'; }
+  catch (e) { console.error(e); done = '没保存成功，再点一次试试'; }
+  saveBtn.disabled = false;
+  if (shownIndex === i) setSaveText(done);
+});
 function closeCard(){
   overlay.classList.remove('show');
   const i = shownIndex;
