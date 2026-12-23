@@ -512,7 +512,8 @@ saveBtn.onclick = async () => {
     document.getElementById('overlay').classList.add('show');
   } catch (e) {
     console.error(e);
-    errEl.textContent = '保存没成功，请检查网络后再试一次';
+    errEl.textContent = e && e.message === 'card_rate_limit'   // 数据库的每小时上限
+      ? '这个网络一小时内做的卡片有点多，请过一会儿再试' : '保存没成功，请检查网络后再试一次';
   } finally {
     saveBtn.disabled = false; saveBtn.textContent = '确认完成，生成专属链接';
   }
